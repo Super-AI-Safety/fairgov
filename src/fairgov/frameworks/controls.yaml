@@ -1,0 +1,152 @@
+# Control catalogue: what a governance reviewer expects to see, where each expectation comes
+# from, and which evidence fairgov can produce automatically.
+#
+# Sources (as at 17 December 2026; re-check before relying on them):
+#   EU AI Act: Regulation (EU) 2024/1689, as amended by the Digital Omnibus on AI (in force
+#     27 July 2026). Annex III high-risk obligations apply from 2 December 2027; Annex I from
+#     2 August 2028.
+#   Australia: Guidance for AI Adoption (National AI Centre, October 2025), six essential
+#     practices, which replaced the Voluntary AI Safety Standard's ten guardrails; Privacy Act
+#     1988 automated decision-making transparency obligations (privacy policy disclosure), in
+#     effect from 10 December 2026; federal anti-discrimination Acts.
+#   NIST AI Risk Management Framework 1.0 (NIST AI 100-1, January 2023): GOVERN, MAP, MEASURE,
+#     MANAGE.
+#
+# evidence:
+#   auto   - fairgov generates it from the audit (fairness metrics, gate, classification, model card)
+#   owner  - the system owner must supply it; the report lists it as outstanding
+
+as_at: "2026-12-17"
+
+controls:
+  - id: ACC-1
+    title: Named accountable owner for the AI system
+    description: A specific, senior person is accountable for the system, its risks and its outcomes.
+    evidence: owner
+    field: owner
+    refs:
+      au_guidance: "Practice 1 - Decide who is accountable"
+      eu_ai_act: "Art. 17 quality management system (accountability framework); Art. 26 deployer obligations"
+      nist_ai_rmf: "GOVERN 2"
+
+  - id: IMP-1
+    title: Intended purpose, affected people and foreseeable misuse documented
+    description: The purpose, the people affected, the decision the output feeds and uses that are out of scope.
+    evidence: auto
+    artefact: model_card
+    refs:
+      au_guidance: "Practice 2 - Understand impacts and plan accordingly"
+      eu_ai_act: "Art. 9(2) risk identification; Art. 13 instructions for use"
+      nist_ai_rmf: "MAP 1, MAP 5"
+
+  - id: IMP-2
+    title: Fundamental rights / stakeholder impact assessment
+    description: >-
+      Assessment of impacts on affected people, with stakeholder input. Under the EU AI Act a
+      fundamental rights impact assessment is required of deployers of Annex III point 5(b)
+      (creditworthiness) and 5(c) (life and health insurance pricing) systems, and of public-sector
+      deployers.
+    evidence: owner
+    field: impact_assessment
+    refs:
+      au_guidance: "Practice 2 - Understand impacts and plan accordingly"
+      eu_ai_act: "Art. 27 fundamental rights impact assessment"
+      nist_ai_rmf: "MAP 5.1"
+
+  - id: RISK-1
+    title: Risk classification against applicable regimes
+    description: The system's regulatory tier is determined and recorded for each deployment jurisdiction.
+    evidence: auto
+    artefact: classification
+    refs:
+      au_guidance: "Practice 3 - Measure and manage risks"
+      eu_ai_act: "Art. 6 and Annex III classification; Art. 5 prohibited practices"
+      nist_ai_rmf: "MAP 4"
+
+  - id: DATA-1
+    title: Training data examined for bias
+    description: >-
+      Data sets are examined for possible biases likely to affect health, safety or fundamental
+      rights, or lead to prohibited discrimination, with measures to detect, prevent and mitigate
+      them. The EU AI Act permits processing special categories of personal data strictly for
+      this purpose, subject to safeguards.
+    evidence: auto
+    artefact: fairness_audit
+    refs:
+      au_guidance: "Practice 3 - Measure and manage risks"
+      eu_ai_act: "Art. 10(2)(f)-(g), Art. 10(5)"
+      nist_ai_rmf: "MEASURE 2.11"
+
+  - id: FAIR-1
+    title: Group fairness measured with uncertainty, including intersections
+    description: Outcome and error-rate disparities across protected and relevant groups, with confidence intervals.
+    evidence: auto
+    artefact: fairness_audit
+    refs:
+      au_guidance: "Practice 5 - Test and monitor"
+      eu_ai_act: "Art. 15 accuracy (declared and consistent across groups); Art. 9(6)-(8) testing"
+      nist_ai_rmf: "MEASURE 2.11"
+
+  - id: FAIR-2
+    title: Documented fairness acceptance criteria enforced before release
+    description: Thresholds set in advance, version-controlled and applied automatically as a release gate.
+    evidence: auto
+    artefact: policy_gate
+    refs:
+      au_guidance: "Practice 5 - Test and monitor"
+      eu_ai_act: "Art. 9(8) testing against prior defined metrics and probabilistic thresholds"
+      nist_ai_rmf: "MEASURE 1.1, MANAGE 1.2"
+
+  - id: FAIR-3
+    title: Mitigation options assessed, including their legal implications
+    description: Mitigations compared on fairness and performance; options using protected attributes at decision time flagged for legal review.
+    evidence: auto
+    artefact: mitigation_comparison
+    refs:
+      au_guidance: "Practice 3 - Measure and manage risks"
+      eu_ai_act: "Art. 9(5) risk management measures; Art. 10(2)(g)"
+      nist_ai_rmf: "MANAGE 1.3"
+
+  - id: TRANS-1
+    title: Transparency to affected people
+    description: >-
+      People are told when AI is used in decisions about them. In Australia, from 10 December 2026
+      privacy policies must describe automated decisions that use personal information and could
+      significantly affect individuals' rights or interests.
+    evidence: owner
+    field: transparency_notice
+    refs:
+      au_guidance: "Practice 4 - Share essential information"
+      au_privacy_act: "APP 1 automated decision-making transparency (from 10 December 2026)"
+      eu_ai_act: "Art. 13; Art. 26(11) informing affected persons; Art. 86 right to explanation"
+      nist_ai_rmf: "GOVERN 4, MEASURE 2.9"
+
+  - id: MON-1
+    title: Post-deployment monitoring of fairness and performance
+    description: Fairness metrics recomputed on live outcomes on a schedule, with alert thresholds.
+    evidence: owner
+    field: monitoring_plan
+    refs:
+      au_guidance: "Practice 5 - Test and monitor"
+      eu_ai_act: "Art. 72 post-market monitoring; Art. 26(5) deployer monitoring"
+      nist_ai_rmf: "MANAGE 4"
+
+  - id: HUM-1
+    title: Effective human oversight and contestability
+    description: People who oversee the system can understand, override and stop it; affected people can contest outcomes.
+    evidence: owner
+    field: human_oversight
+    refs:
+      au_guidance: "Practice 6 - Maintain human control"
+      eu_ai_act: "Art. 14 human oversight"
+      nist_ai_rmf: "GOVERN 3.2, MANAGE 2.4"
+
+  - id: REC-1
+    title: Records kept to support audit
+    description: Versioned, reproducible evidence of what was tested, against which policy, with which result.
+    evidence: auto
+    artefact: evidence_manifest
+    refs:
+      au_guidance: "All practices - keep clear records"
+      eu_ai_act: "Art. 11 technical documentation; Art. 12 record-keeping"
+      nist_ai_rmf: "GOVERN 1.4"

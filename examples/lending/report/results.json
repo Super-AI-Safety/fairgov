@@ -1,0 +1,3142 @@
+{
+  "fairgov_version": "0.1.0",
+  "generated": "2026-12-17 04:05 UTC",
+  "system": {
+    "name": "Personal loan pre-assessment model",
+    "version": "2.3",
+    "owner": "Head of Retail Credit Risk (example)",
+    "purpose": "Scores applications for unsecured personal loans of AUD 2,000-50,000 by estimated probability of repayment. Applications scoring at or above the cut-off are recommended for approval; all others go to a credit officer, who makes the final decision.",
+    "domain": "creditworthiness",
+    "deployment_jurisdictions": [
+      "AU",
+      "EU"
+    ],
+    "role": "provider_and_deployer",
+    "decision_type": "human_in_the_loop",
+    "affects_natural_persons": true,
+    "profiling": true,
+    "uses_personal_information": true,
+    "significant_effect": true,
+    "protected_attributes_at_decision": false,
+    "public_sector": false,
+    "prohibited_screening": {
+      "manipulative_techniques": false,
+      "exploits_vulnerabilities": false,
+      "social_scoring": false,
+      "crime_prediction_profiling": false,
+      "untargeted_face_scraping": false,
+      "emotion_recognition_work_education": false,
+      "biometric_categorisation_sensitive": false,
+      "realtime_rbi_law_enforcement": false
+    },
+    "out_of_scope_uses": [
+      "Setting interest rates or credit limits",
+      "Business, secured or mortgage lending",
+      "Any use without credit-officer review of declined recommendations"
+    ],
+    "data_sources": [
+      "Application data (income, debt-to-income ratio, employment tenure)",
+      "Credit bureau history length",
+      "Historical repayment outcomes, 2019-2025 (known quality issue - hardship arrangements recorded as arrears)",
+      "Sex, age band and region held separately for fairness testing only; not model inputs"
+    ],
+    "model": {
+      "type": "Histogram gradient boosting (scikit-learn)",
+      "features": "income_k, debt_to_income, credit_history_years, employment_years",
+      "training_mitigation": "Reweighing on region x historical outcome",
+      "cut_off": 0.5,
+      "selected_variant": "drop proxy + reweigh"
+    },
+    "impact_assessment": null,
+    "transparency_notice": null,
+    "monitoring_plan": null,
+    "human_oversight": "Credit officers review every declined recommendation and a 5% random sample of approvals, can override any recommendation, and record reasons. Override rates by region are reported monthly."
+  },
+  "audit": {
+    "overall": {
+      "n": 6000,
+      "base_rate": 0.6516666666666666,
+      "selection_rate": 0.7158333333333333,
+      "tpr": 0.8171355498721228,
+      "fpr": 0.5263157894736842,
+      "fnr": 0.18286445012787725,
+      "ppv": 0.7438882421420256,
+      "accuracy": 0.6975,
+      "ece": 0.041963560867306224
+    },
+    "min_group_size": 50,
+    "confidence": 0.95,
+    "attributes": [
+      {
+        "attribute": "region",
+        "groups": [
+          {
+            "group": "metro",
+            "n": 3925,
+            "base_rate": 0.6629299363057325,
+            "selection_rate": 0.7314649681528662,
+            "tpr": 0.8270561106840891,
+            "fpr": 0.5434618291761149,
+            "fnr": 0.17294388931591084,
+            "ppv": 0.7495646116335771,
+            "accuracy": 0.7021656050955414,
+            "mean_score": 0.6220594974659871,
+            "ece": 0.042774628475830814,
+            "small": false
+          },
+          {
+            "group": "regional",
+            "n": 1478,
+            "base_rate": 0.638700947225981,
+            "selection_rate": 0.706359945872801,
+            "tpr": 0.8114406779661016,
+            "fpr": 0.5205992509363296,
+            "fnr": 0.1885593220338983,
+            "ppv": 0.7337164750957854,
+            "accuracy": 0.6914749661705006,
+            "mean_score": 0.6041554492716809,
+            "ece": 0.04048434943751366,
+            "small": false
+          },
+          {
+            "group": "remote",
+            "n": 597,
+            "base_rate": 0.609715242881072,
+            "selection_rate": 0.6365159128978225,
+            "tpr": 0.760989010989011,
+            "fpr": 0.44206008583690987,
+            "fnr": 0.23901098901098902,
+            "ppv": 0.7289473684210527,
+            "accuracy": 0.6817420435510888,
+            "mean_score": 0.5735013308288697,
+            "ece": 0.05763731408937831,
+            "small": false
+          }
+        ],
+        "disparities": {
+          "demographic_parity_difference": {
+            "value": 0.09494905525504371,
+            "best": "metro",
+            "worst": "remote",
+            "ci": [
+              0.05591133567189237,
+              0.13535358320263732
+            ]
+          },
+          "demographic_parity_ratio": {
+            "value": 0.8701932978488169,
+            "best": "metro",
+            "worst": "remote",
+            "ci": [
+              0.816228882573074,
+              0.9236908142057269
+            ]
+          },
+          "equal_opportunity_difference": {
+            "value": 0.06606709969507818,
+            "best": "metro",
+            "worst": "remote",
+            "ci": [
+              0.025297242572015263,
+              0.11915327323764163
+            ]
+          },
+          "fpr_difference": {
+            "value": 0.10140174333920499,
+            "highest": "metro",
+            "lowest": "remote",
+            "ci": [
+              0.041033450962547235,
+              0.16715310695514224
+            ]
+          },
+          "equalized_odds_difference": {
+            "value": 0.10140174333920499,
+            "driver": "fpr",
+            "ci": [
+              0.0604994329530234,
+              0.16715310695514224
+            ]
+          },
+          "predictive_parity_difference": {
+            "value": 0.02061724321252445,
+            "best": "metro",
+            "worst": "remote",
+            "ci": [
+              0.0066467063850941775,
+              0.07000407760462003
+            ]
+          },
+          "accuracy_difference": {
+            "value": 0.020423561544452573,
+            "best": "metro",
+            "worst": "remote",
+            "ci": [
+              0.004623308241704708,
+              0.06487839409361025
+            ]
+          },
+          "calibration_gap": {
+            "value": 0.05763731408937831,
+            "worst": "remote",
+            "ci": [
+              0.04636703575448061,
+              0.09624061259852434
+            ]
+          }
+        }
+      },
+      {
+        "attribute": "sex",
+        "groups": [
+          {
+            "group": "female",
+            "n": 2964,
+            "base_rate": 0.6460863697705803,
+            "selection_rate": 0.7058029689608637,
+            "tpr": 0.8046997389033943,
+            "fpr": 0.5252621544327931,
+            "fnr": 0.19530026109660575,
+            "ppv": 0.7366156787762906,
+            "accuracy": 0.6879217273954116,
+            "mean_score": 0.6090358192429229,
+            "ece": 0.04206653415954331,
+            "small": false
+          },
+          {
+            "group": "male",
+            "n": 3036,
+            "base_rate": 0.6571146245059288,
+            "selection_rate": 0.7256258234519104,
+            "tpr": 0.8290726817042606,
+            "fpr": 0.5273775216138329,
+            "fnr": 0.17092731829573934,
+            "ppv": 0.7507943713118475,
+            "accuracy": 0.7068511198945981,
+            "mean_score": 0.6165096863789049,
+            "ece": 0.04186302962943043,
+            "small": false
+          }
+        ],
+        "disparities": {
+          "demographic_parity_difference": {
+            "value": 0.019822854491046704,
+            "best": "male",
+            "worst": "female",
+            "ci": [
+              0.002551667440111377,
+              0.042567263019208074
+            ]
+          },
+          "demographic_parity_ratio": {
+            "value": 0.9726817130118848,
+            "best": "male",
+            "worst": "female",
+            "ci": [
+              0.9420411554077727,
+              0.9964639072460144
+            ]
+          },
+          "equal_opportunity_difference": {
+            "value": 0.024372942800866326,
+            "best": "male",
+            "worst": "female",
+            "ci": [
+              0.005254264745617048,
+              0.048605906158488456
+            ]
+          },
+          "fpr_difference": {
+            "value": 0.0021153671810397734,
+            "highest": "male",
+            "lowest": "female",
+            "ci": [
+              0.0004816827669631374,
+              0.04996448420746031
+            ]
+          },
+          "equalized_odds_difference": {
+            "value": 0.024372942800866326,
+            "driver": "tpr",
+            "ci": [
+              0.011125546002690282,
+              0.052903624540355625
+            ]
+          },
+          "predictive_parity_difference": {
+            "value": 0.014178692535556814,
+            "best": "male",
+            "worst": "female",
+            "ci": [
+              0.000720827183233719,
+              0.042533275983556544
+            ]
+          },
+          "accuracy_difference": {
+            "value": 0.01892939249918657,
+            "best": "male",
+            "worst": "female",
+            "ci": [
+              0.0012711163740912051,
+              0.04479008310530046
+            ]
+          },
+          "calibration_gap": {
+            "value": 0.04206653415954331,
+            "worst": "female",
+            "ci": [
+              0.037238267163537515,
+              0.060369906309143975
+            ]
+          }
+        }
+      },
+      {
+        "attribute": "age_band",
+        "groups": [
+          {
+            "group": "18-29",
+            "n": 1428,
+            "base_rate": 0.4894957983193277,
+            "selection_rate": 0.36904761904761907,
+            "tpr": 0.5064377682403434,
+            "fpr": 0.23731138545953362,
+            "fnr": 0.49356223175965663,
+            "ppv": 0.6717267552182163,
+            "accuracy": 0.6372549019607843,
+            "mean_score": 0.449798293954373,
+            "ece": 0.05281554865465265,
+            "small": false
+          },
+          {
+            "group": "30-49",
+            "n": 2715,
+            "base_rate": 0.6795580110497238,
+            "selection_rate": 0.7922651933701658,
+            "tpr": 0.8655826558265582,
+            "fpr": 0.6367816091954023,
+            "fnr": 0.13441734417344173,
+            "ppv": 0.7424453742445374,
+            "accuracy": 0.7046040515653775,
+            "mean_score": 0.6401022288023595,
+            "ece": 0.041418192867141324,
+            "small": false
+          },
+          {
+            "group": "50+",
+            "n": 1857,
+            "base_rate": 0.7355950457727517,
+            "selection_rate": 0.8707592891760905,
+            "tpr": 0.9106881405563689,
+            "fpr": 0.7596741344195519,
+            "fnr": 0.08931185944363104,
+            "ppv": 0.769325912183055,
+            "accuracy": 0.7334410339256866,
+            "mean_score": 0.6982854394814909,
+            "ece": 0.03731530167080563,
+            "small": false
+          }
+        ],
+        "disparities": {
+          "demographic_parity_difference": {
+            "value": 0.5017116701284714,
+            "best": "50+",
+            "worst": "18-29",
+            "ci": [
+              0.47192289678391547,
+              0.526736417507229
+            ]
+          },
+          "demographic_parity_ratio": {
+            "value": 0.42382277586359224,
+            "best": "50+",
+            "worst": "18-29",
+            "ci": [
+              0.39601800805266135,
+              0.45253314671407896
+            ]
+          },
+          "equal_opportunity_difference": {
+            "value": 0.40425037231602556,
+            "best": "50+",
+            "worst": "18-29",
+            "ci": [
+              0.36505001612714055,
+              0.44449764975161304
+            ]
+          },
+          "fpr_difference": {
+            "value": 0.5223627489600182,
+            "highest": "50+",
+            "lowest": "18-29",
+            "ci": [
+              0.46983101928986715,
+              0.5693888912224861
+            ]
+          },
+          "equalized_odds_difference": {
+            "value": 0.5223627489600182,
+            "driver": "fpr",
+            "ci": [
+              0.46983101928986715,
+              0.5693888912224861
+            ]
+          },
+          "predictive_parity_difference": {
+            "value": 0.09759915696483867,
+            "best": "50+",
+            "worst": "18-29",
+            "ci": [
+              0.05630730468032434,
+              0.14318808256436566
+            ]
+          },
+          "accuracy_difference": {
+            "value": 0.09618613196490233,
+            "best": "50+",
+            "worst": "18-29",
+            "ci": [
+              0.06381158279143649,
+              0.13039676694587365
+            ]
+          },
+          "calibration_gap": {
+            "value": 0.05281554865465265,
+            "worst": "18-29",
+            "ci": [
+              0.04223993794747316,
+              0.07697680305871309
+            ]
+          }
+        }
+      },
+      {
+        "attribute": "sex \u00d7 region",
+        "groups": [
+          {
+            "group": "female \u00d7 metro",
+            "n": 1922,
+            "base_rate": 0.6555671175858481,
+            "selection_rate": 0.7185223725286161,
+            "tpr": 0.8142857142857143,
+            "fpr": 0.5362537764350453,
+            "fnr": 0.18571428571428572,
+            "ppv": 0.7429398986241854,
+            "accuracy": 0.6935483870967742,
+            "mean_score": 0.6196107556441037,
+            "ece": 0.040429118980766364,
+            "small": false
+          },
+          {
+            "group": "female \u00d7 regional",
+            "n": 747,
+            "base_rate": 0.643908969210174,
+            "selection_rate": 0.714859437751004,
+            "tpr": 0.8066528066528067,
+            "fpr": 0.5488721804511278,
+            "fnr": 0.19334719334719336,
+            "ppv": 0.7265917602996255,
+            "accuracy": 0.6800535475234271,
+            "mean_score": 0.6014029832960852,
+            "ece": 0.05226293307440536,
+            "small": false
+          },
+          {
+            "group": "female \u00d7 remote",
+            "n": 295,
+            "base_rate": 0.5898305084745763,
+            "selection_rate": 0.6,
+            "tpr": 0.7298850574712644,
+            "fpr": 0.4132231404958678,
+            "fnr": 0.27011494252873564,
+            "ppv": 0.7175141242937854,
+            "accuracy": 0.6711864406779661,
+            "mean_score": 0.5594653131046806,
+            "ece": 0.07153846399091598,
+            "small": false
+          },
+          {
+            "group": "male \u00d7 metro",
+            "n": 2003,
+            "base_rate": 0.6699950074887668,
+            "selection_rate": 0.7438841737393909,
+            "tpr": 0.8390461997019374,
+            "fpr": 0.5506807866868382,
+            "fnr": 0.16095380029806258,
+            "ppv": 0.7557046979865771,
+            "accuracy": 0.710434348477284,
+            "mean_score": 0.6244092137823427,
+            "ece": 0.04706740650883807,
+            "small": false
+          },
+          {
+            "group": "male \u00d7 regional",
+            "n": 731,
+            "base_rate": 0.6333789329685362,
+            "selection_rate": 0.6976744186046512,
+            "tpr": 0.816414686825054,
+            "fpr": 0.4925373134328358,
+            "fnr": 0.183585313174946,
+            "ppv": 0.7411764705882353,
+            "accuracy": 0.7031463748290013,
+            "mean_score": 0.6069681607405862,
+            "ece": 0.045883407476747705,
+            "small": false
+          },
+          {
+            "group": "male \u00d7 remote",
+            "n": 302,
+            "base_rate": 0.6291390728476821,
+            "selection_rate": 0.6721854304635762,
+            "tpr": 0.7894736842105263,
+            "fpr": 0.4732142857142857,
+            "fnr": 0.21052631578947367,
+            "ppv": 0.7389162561576355,
+            "accuracy": 0.6920529801324503,
+            "mean_score": 0.5872120103938887,
+            "ece": 0.052203281733270046,
+            "small": false
+          }
+        ],
+        "disparities": {
+          "demographic_parity_difference": {
+            "value": 0.14388417373939089,
+            "best": "male \u00d7 metro",
+            "worst": "female \u00d7 remote",
+            "ci": [
+              0.0980617632872725,
+              0.20551985580950602
+            ]
+          },
+          "demographic_parity_ratio": {
+            "value": 0.8065771812080537,
+            "best": "male \u00d7 metro",
+            "worst": "female \u00d7 remote",
+            "ci": [
+              0.7236592269476122,
+              0.8676956971449328
+            ]
+          },
+          "equal_opportunity_difference": {
+            "value": 0.10916114223067297,
+            "best": "male \u00d7 metro",
+            "worst": "female \u00d7 remote",
+            "ci": [
+              0.05063133617301323,
+              0.18896143835897736
+            ]
+          },
+          "fpr_difference": {
+            "value": 0.1374576461909704,
+            "highest": "male \u00d7 metro",
+            "lowest": "female \u00d7 remote",
+            "ci": [
+              0.08676119339462038,
+              0.25535756894168365
+            ]
+          },
+          "equalized_odds_difference": {
+            "value": 0.1374576461909704,
+            "driver": "fpr",
+            "ci": [
+              0.10457142165217616,
+              0.25535756894168365
+            ]
+          },
+          "predictive_parity_difference": {
+            "value": 0.038190573692791774,
+            "best": "male \u00d7 metro",
+            "worst": "female \u00d7 remote",
+            "ci": [
+              0.025643762922008234,
+              0.12072318313005995
+            ]
+          },
+          "accuracy_difference": {
+            "value": 0.03924790779931797,
+            "best": "male \u00d7 metro",
+            "worst": "female \u00d7 remote",
+            "ci": [
+              0.02934151035266293,
+              0.11212688039748203
+            ]
+          },
+          "calibration_gap": {
+            "value": 0.07153846399091598,
+            "worst": "female \u00d7 remote",
+            "ci": [
+              0.06409303973241567,
+              0.1284404349937131
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "findings": [
+    {
+      "attribute": "region",
+      "kind": "base_rate_difference",
+      "severity": "info",
+      "message": "Selection-rate gap 0.095 with scores calibrated within \u00b10.05 for every group; observed outcome rates differ by 0.053. The gap tracks a real difference in the outcome. Assess whether that difference reflects structural disadvantage and whether the decision rule is proportionate (a policy and legal question, not a scoring defect)."
+    },
+    {
+      "attribute": "region",
+      "kind": "opportunity_gap",
+      "severity": "medium",
+      "message": "Qualified members of 'remote' are approved 6.6% less often than the best-off group (true positive rate gap)."
+    },
+    {
+      "attribute": "age_band",
+      "kind": "base_rate_difference",
+      "severity": "info",
+      "message": "Selection-rate gap 0.502 with scores calibrated within \u00b10.05 for every group; observed outcome rates differ by 0.246. The gap tracks a real difference in the outcome. Assess whether that difference reflects structural disadvantage and whether the decision rule is proportionate (a policy and legal question, not a scoring defect)."
+    },
+    {
+      "attribute": "age_band",
+      "kind": "opportunity_gap",
+      "severity": "high",
+      "message": "Qualified members of '18-29' are approved 40.4% less often than the best-off group (true positive rate gap)."
+    },
+    {
+      "attribute": "sex \u00d7 region",
+      "kind": "base_rate_difference",
+      "severity": "info",
+      "message": "Selection-rate gap 0.144 with scores calibrated within \u00b10.05 for every group; observed outcome rates differ by 0.080. The gap tracks a real difference in the outcome. Assess whether that difference reflects structural disadvantage and whether the decision rule is proportionate (a policy and legal question, not a scoring defect)."
+    },
+    {
+      "attribute": "sex \u00d7 region",
+      "kind": "opportunity_gap",
+      "severity": "high",
+      "message": "Qualified members of 'female \u00d7 remote' are approved 10.9% less often than the best-off group (true positive rate gap)."
+    }
+  ],
+  "gate": {
+    "policy": "Retail credit fairness policy",
+    "version": "1.2",
+    "ci_mode": "point",
+    "results": [
+      {
+        "rule": {
+          "id": "FG-01",
+          "attribute": "region",
+          "metric": "equal_opportunity_difference",
+          "op": "<=",
+          "threshold": 0.08,
+          "severity": "block",
+          "rationale": "Applicants who would repay should be approved at similar rates in every region.",
+          "basis": [
+            "Indirect discrimination risk via location proxies",
+            "Guidance for AI Adoption practice 5"
+          ]
+        },
+        "value": 0.06606709969507818,
+        "ci": [
+          0.025297242572015263,
+          0.11915327323764163
+        ],
+        "judged_value": 0.06606709969507818,
+        "passed": true,
+        "status": "pass",
+        "note": ""
+      },
+      {
+        "rule": {
+          "id": "FG-02",
+          "attribute": "region",
+          "metric": "calibration_gap",
+          "op": "<=",
+          "threshold": 0.08,
+          "severity": "block",
+          "rationale": "Scores must mean the same thing for every region; systematic under-prediction is a defect.",
+          "basis": [
+            "EU AI Act Art. 15 accuracy",
+            "NIST AI RMF MEASURE 2.11"
+          ]
+        },
+        "value": 0.05763731408937831,
+        "ci": [
+          0.04636703575448061,
+          0.09624061259852434
+        ],
+        "judged_value": 0.05763731408937831,
+        "passed": true,
+        "status": "pass",
+        "note": ""
+      },
+      {
+        "rule": {
+          "id": "FG-03",
+          "attribute": "sex",
+          "metric": "equal_opportunity_difference",
+          "op": "<=",
+          "threshold": 0.05,
+          "severity": "block",
+          "rationale": "No material gap for creditworthy applicants by sex.",
+          "basis": [
+            "Sex Discrimination Act 1984 (Cth)"
+          ]
+        },
+        "value": 0.024372942800866326,
+        "ci": [
+          0.005254264745617048,
+          0.048605906158488456
+        ],
+        "judged_value": 0.024372942800866326,
+        "passed": true,
+        "status": "pass",
+        "note": ""
+      },
+      {
+        "rule": {
+          "id": "FG-04",
+          "attribute": "sex",
+          "metric": "demographic_parity_ratio",
+          "op": ">=",
+          "threshold": 0.8,
+          "severity": "block",
+          "rationale": "Four-fifths screening heuristic on approval rates (a screening signal, not a legal test in Australia).",
+          "basis": []
+        },
+        "value": 0.9726817130118848,
+        "ci": [
+          0.9420411554077727,
+          0.9964639072460144
+        ],
+        "judged_value": 0.9726817130118848,
+        "passed": true,
+        "status": "pass",
+        "note": ""
+      },
+      {
+        "rule": {
+          "id": "FG-05",
+          "attribute": "age_band",
+          "metric": "equal_opportunity_difference",
+          "op": "<=",
+          "threshold": 0.1,
+          "severity": "warn",
+          "rationale": "Credit history length legitimately varies with age, so scores are expected to differ; a large gap for creditworthy younger applicants still needs a documented proportionality review.",
+          "basis": [
+            "Age Discrimination Act 2004 (Cth)"
+          ]
+        },
+        "value": 0.40425037231602556,
+        "ci": [
+          0.36505001612714055,
+          0.44449764975161304
+        ],
+        "judged_value": 0.40425037231602556,
+        "passed": false,
+        "status": "warn",
+        "note": ""
+      },
+      {
+        "rule": {
+          "id": "FG-06",
+          "attribute": "sex \u00d7 region",
+          "metric": "equal_opportunity_difference",
+          "op": "<=",
+          "threshold": 0.1,
+          "severity": "warn",
+          "rationale": "Intersectional check; small cells are excluded by min_group_size.",
+          "basis": []
+        },
+        "value": 0.10916114223067297,
+        "ci": [
+          0.05063133617301323,
+          0.18896143835897736
+        ],
+        "judged_value": 0.10916114223067297,
+        "passed": false,
+        "status": "warn",
+        "note": ""
+      }
+    ],
+    "verdict": "PASS WITH WARNINGS"
+  },
+  "classification": [
+    {
+      "regime": "EU AI Act - prohibited practices (Art. 5)",
+      "conclusion": "No prohibited practice declared",
+      "status": "does_not_apply",
+      "reasons": [
+        "All Art. 5 screening questions answered 'no'."
+      ],
+      "obligations": []
+    },
+    {
+      "regime": "EU AI Act - high-risk (Art. 6, Annex III)",
+      "conclusion": "High-risk AI system",
+      "status": "applies",
+      "reasons": [
+        "Intended purpose falls in Annex III 5(b). Creditworthiness assessment / credit scoring of natural persons.",
+        "The system profiles natural persons, so the Art. 6(3) derogation (no significant risk) is not available: an Annex III system that performs profiling is always high-risk."
+      ],
+      "obligations": [
+        "Provider: Art. 9 risk management; Art. 10 data governance incl. bias examination; Art. 11 technical documentation; Art. 12 logging; Art. 13 instructions for use; Art. 14 human oversight; Art. 15 accuracy, robustness, cybersecurity; Art. 17 QMS; conformity assessment, CE marking and EU database registration.",
+        "Deployer: Art. 26 use per instructions, human oversight, monitoring, log retention, informing affected persons; Art. 86 explanation on request.",
+        "Application date: 2 December 2027 for Annex III systems (Digital Omnibus on AI).",
+        "Deployer: Art. 27 fundamental rights impact assessment before first use."
+      ]
+    },
+    {
+      "regime": "EU AI Act - transparency (Art. 50)",
+      "conclusion": "Check interaction and synthetic-content duties",
+      "status": "needs_review",
+      "reasons": [
+        "Art. 50 applies to systems that interact directly with people, generate synthetic content, or perform emotion recognition / biometric categorisation. A scoring model used internally is usually outside Art. 50, but deployer duties under Art. 26(11) still apply."
+      ],
+      "obligations": []
+    },
+    {
+      "regime": "Australia - Guidance for AI Adoption (NAIC, Oct 2025)",
+      "conclusion": "Voluntary national guidance: six essential practices",
+      "status": "applies",
+      "reasons": [
+        "Economy-wide voluntary guidance that replaced the Voluntary AI Safety Standard; use the implementation version for higher-risk uses such as consequential decisions about people."
+      ],
+      "obligations": [
+        "1 Decide who is accountable; 2 Understand impacts and plan accordingly; 3 Measure and manage risks; 4 Share essential information; 5 Test and monitor; 6 Maintain human control."
+      ]
+    },
+    {
+      "regime": "Australia - Privacy Act 1988 automated decision-making transparency",
+      "conclusion": "Privacy policy disclosure required",
+      "status": "applies",
+      "reasons": [
+        "From 10 December 2026, APP entities must describe in their privacy policy the kinds of personal information used in, and the kinds of decisions made by, computer programs that make or substantially assist decisions that could significantly affect individuals' rights or interests.",
+        "Declared: personal information, significant effect, automated or assisted decision."
+      ],
+      "obligations": []
+    },
+    {
+      "regime": "Australia - anti-discrimination law",
+      "conclusion": "Applies to outcomes, whether or not AI is used",
+      "status": "applies",
+      "reasons": [
+        "Federal Acts (Sex Discrimination Act 1984, Racial Discrimination Act 1975, Disability Discrimination Act 1992, Age Discrimination Act 2004) and state and territory laws prohibit direct and indirect discrimination in areas including goods, services and credit.",
+        "Indirect discrimination (a neutral rule that disadvantages a group and is not reasonable) is the main risk for a model that excludes protected attributes but uses proxies."
+      ],
+      "obligations": []
+    },
+    {
+      "regime": "NIST AI RMF 1.0 (voluntary)",
+      "conclusion": "Map evidence to GOVERN / MAP / MEASURE / MANAGE",
+      "status": "applies",
+      "reasons": [
+        "Voluntary, jurisdiction-neutral framework; used here as a cross-walk for the control register."
+      ],
+      "obligations": []
+    }
+  ],
+  "controls": [
+    {
+      "id": "ACC-1",
+      "title": "Named accountable owner for the AI system",
+      "description": "A specific, senior person is accountable for the system, its risks and its outcomes.",
+      "refs": {
+        "au_guidance": "Practice 1 - Decide who is accountable",
+        "eu_ai_act": "Art. 17 quality management system (accountability framework); Art. 26 deployer obligations",
+        "nist_ai_rmf": "GOVERN 2"
+      },
+      "evidence": "owner",
+      "status": "evidenced",
+      "detail": "Head of Retail Credit Risk (example)"
+    },
+    {
+      "id": "IMP-1",
+      "title": "Intended purpose, affected people and foreseeable misuse documented",
+      "description": "The purpose, the people affected, the decision the output feeds and uses that are out of scope.",
+      "refs": {
+        "au_guidance": "Practice 2 - Understand impacts and plan accordingly",
+        "eu_ai_act": "Art. 9(2) risk identification; Art. 13 instructions for use",
+        "nist_ai_rmf": "MAP 1, MAP 5"
+      },
+      "evidence": "auto",
+      "status": "evidenced",
+      "detail": "Generated: model_card"
+    },
+    {
+      "id": "IMP-2",
+      "title": "Fundamental rights / stakeholder impact assessment",
+      "description": "Assessment of impacts on affected people, with stakeholder input. Under the EU AI Act a fundamental rights impact assessment is required of deployers of Annex III point 5(b) (creditworthiness) and 5(c) (life and health insurance pricing) systems, and of public-sector deployers.",
+      "refs": {
+        "au_guidance": "Practice 2 - Understand impacts and plan accordingly",
+        "eu_ai_act": "Art. 27 fundamental rights impact assessment",
+        "nist_ai_rmf": "MAP 5.1"
+      },
+      "evidence": "owner",
+      "status": "outstanding",
+      "detail": "Owner to provide `impact_assessment` in system.yaml"
+    },
+    {
+      "id": "RISK-1",
+      "title": "Risk classification against applicable regimes",
+      "description": "The system's regulatory tier is determined and recorded for each deployment jurisdiction.",
+      "refs": {
+        "au_guidance": "Practice 3 - Measure and manage risks",
+        "eu_ai_act": "Art. 6 and Annex III classification; Art. 5 prohibited practices",
+        "nist_ai_rmf": "MAP 4"
+      },
+      "evidence": "auto",
+      "status": "evidenced",
+      "detail": "Generated: classification"
+    },
+    {
+      "id": "DATA-1",
+      "title": "Training data examined for bias",
+      "description": "Data sets are examined for possible biases likely to affect health, safety or fundamental rights, or lead to prohibited discrimination, with measures to detect, prevent and mitigate them. The EU AI Act permits processing special categories of personal data strictly for this purpose, subject to safeguards.",
+      "refs": {
+        "au_guidance": "Practice 3 - Measure and manage risks",
+        "eu_ai_act": "Art. 10(2)(f)-(g), Art. 10(5)",
+        "nist_ai_rmf": "MEASURE 2.11"
+      },
+      "evidence": "auto",
+      "status": "evidenced",
+      "detail": "Generated: fairness_audit"
+    },
+    {
+      "id": "FAIR-1",
+      "title": "Group fairness measured with uncertainty, including intersections",
+      "description": "Outcome and error-rate disparities across protected and relevant groups, with confidence intervals.",
+      "refs": {
+        "au_guidance": "Practice 5 - Test and monitor",
+        "eu_ai_act": "Art. 15 accuracy (declared and consistent across groups); Art. 9(6)-(8) testing",
+        "nist_ai_rmf": "MEASURE 2.11"
+      },
+      "evidence": "auto",
+      "status": "evidenced",
+      "detail": "Generated: fairness_audit"
+    },
+    {
+      "id": "FAIR-2",
+      "title": "Documented fairness acceptance criteria enforced before release",
+      "description": "Thresholds set in advance, version-controlled and applied automatically as a release gate.",
+      "refs": {
+        "au_guidance": "Practice 5 - Test and monitor",
+        "eu_ai_act": "Art. 9(8) testing against prior defined metrics and probabilistic thresholds",
+        "nist_ai_rmf": "MEASURE 1.1, MANAGE 1.2"
+      },
+      "evidence": "auto",
+      "status": "evidenced",
+      "detail": "Generated: policy_gate"
+    },
+    {
+      "id": "FAIR-3",
+      "title": "Mitigation options assessed, including their legal implications",
+      "description": "Mitigations compared on fairness and performance; options using protected attributes at decision time flagged for legal review.",
+      "refs": {
+        "au_guidance": "Practice 3 - Measure and manage risks",
+        "eu_ai_act": "Art. 9(5) risk management measures; Art. 10(2)(g)",
+        "nist_ai_rmf": "MANAGE 1.3"
+      },
+      "evidence": "auto",
+      "status": "evidenced",
+      "detail": "Generated: mitigation_comparison"
+    },
+    {
+      "id": "TRANS-1",
+      "title": "Transparency to affected people",
+      "description": "People are told when AI is used in decisions about them. In Australia, from 10 December 2026 privacy policies must describe automated decisions that use personal information and could significantly affect individuals' rights or interests.",
+      "refs": {
+        "au_guidance": "Practice 4 - Share essential information",
+        "au_privacy_act": "APP 1 automated decision-making transparency (from 10 December 2026)",
+        "eu_ai_act": "Art. 13; Art. 26(11) informing affected persons; Art. 86 right to explanation",
+        "nist_ai_rmf": "GOVERN 4, MEASURE 2.9"
+      },
+      "evidence": "owner",
+      "status": "outstanding",
+      "detail": "Owner to provide `transparency_notice` in system.yaml"
+    },
+    {
+      "id": "MON-1",
+      "title": "Post-deployment monitoring of fairness and performance",
+      "description": "Fairness metrics recomputed on live outcomes on a schedule, with alert thresholds.",
+      "refs": {
+        "au_guidance": "Practice 5 - Test and monitor",
+        "eu_ai_act": "Art. 72 post-market monitoring; Art. 26(5) deployer monitoring",
+        "nist_ai_rmf": "MANAGE 4"
+      },
+      "evidence": "owner",
+      "status": "outstanding",
+      "detail": "Owner to provide `monitoring_plan` in system.yaml"
+    },
+    {
+      "id": "HUM-1",
+      "title": "Effective human oversight and contestability",
+      "description": "People who oversee the system can understand, override and stop it; affected people can contest outcomes.",
+      "refs": {
+        "au_guidance": "Practice 6 - Maintain human control",
+        "eu_ai_act": "Art. 14 human oversight",
+        "nist_ai_rmf": "GOVERN 3.2, MANAGE 2.4"
+      },
+      "evidence": "owner",
+      "status": "evidenced",
+      "detail": "Credit officers review every declined recommendation and a 5% random sample of approvals, can override any recommendation, and record reasons. Override rates by region are reported monthly."
+    },
+    {
+      "id": "REC-1",
+      "title": "Records kept to support audit",
+      "description": "Versioned, reproducible evidence of what was tested, against which policy, with which result.",
+      "refs": {
+        "au_guidance": "All practices - keep clear records",
+        "eu_ai_act": "Art. 11 technical documentation; Art. 12 record-keeping",
+        "nist_ai_rmf": "GOVERN 1.4"
+      },
+      "evidence": "auto",
+      "status": "evidenced",
+      "detail": "Generated: evidence_manifest"
+    }
+  ],
+  "variants": [
+    {
+      "name": "baseline",
+      "description": "All financial features including postcode_score, trained on historical labels.",
+      "selected": false,
+      "performance": {
+        "auc": 0.7242050808257565,
+        "accuracy": 0.6986666666666667
+      },
+      "legal_flag": "",
+      "gate_verdict": "BLOCK",
+      "audit": {
+        "overall": {
+          "n": 6000,
+          "base_rate": 0.6516666666666666,
+          "selection_rate": 0.71,
+          "tpr": 0.8135549872122763,
+          "fpr": 0.5162679425837321,
+          "fnr": 0.1864450127877238,
+          "ppv": 0.7467136150234742,
+          "accuracy": 0.6986666666666667,
+          "ece": 0.04081820466360689
+        },
+        "min_group_size": 50,
+        "confidence": 0.95,
+        "attributes": [
+          {
+            "attribute": "region",
+            "groups": [
+              {
+                "group": "metro",
+                "n": 3925,
+                "base_rate": 0.6629299363057325,
+                "selection_rate": 0.7643312101910829,
+                "tpr": 0.855880092236741,
+                "fpr": 0.5842781557067271,
+                "fnr": 0.14411990776325903,
+                "ppv": 0.7423333333333333,
+                "accuracy": 0.707515923566879,
+                "mean_score": 0.6480997042295313,
+                "ece": 0.019916053276194542,
+                "small": false
+              },
+              {
+                "group": "regional",
+                "n": 1478,
+                "base_rate": 0.638700947225981,
+                "selection_rate": 0.6684709066305818,
+                "tpr": 0.7838983050847458,
+                "fpr": 0.46441947565543074,
+                "fnr": 0.21610169491525424,
+                "ppv": 0.7489878542510121,
+                "accuracy": 0.6941813261163735,
+                "mean_score": 0.5769513853805249,
+                "ece": 0.061905174768225935,
+                "small": false
+              },
+              {
+                "group": "remote",
+                "n": 597,
+                "base_rate": 0.609715242881072,
+                "selection_rate": 0.4556113902847571,
+                "tpr": 0.5879120879120879,
+                "fpr": 0.24892703862660945,
+                "fnr": 0.41208791208791207,
+                "ppv": 0.7867647058823529,
+                "accuracy": 0.6515912897822446,
+                "mean_score": 0.467943716771752,
+                "ece": 0.15430441305697337,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.30871981990632574,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.5960915689558905,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.26796800432465306,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "fpr_difference": {
+                "value": 0.33535111708011767,
+                "highest": "metro",
+                "lowest": "remote"
+              },
+              "equalized_odds_difference": {
+                "value": 0.33535111708011767,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.04443137254901963,
+                "best": "remote",
+                "worst": "metro"
+              },
+              "accuracy_difference": {
+                "value": 0.055924633784634414,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "calibration_gap": {
+                "value": 0.15430441305697337,
+                "worst": "remote"
+              }
+            }
+          },
+          {
+            "attribute": "sex",
+            "groups": [
+              {
+                "group": "female",
+                "n": 2964,
+                "base_rate": 0.6460863697705803,
+                "selection_rate": 0.6970310391363023,
+                "tpr": 0.7989556135770235,
+                "fpr": 0.5109628217349858,
+                "fnr": 0.2010443864229765,
+                "ppv": 0.7405614714424008,
+                "accuracy": 0.6892712550607287,
+                "mean_score": 0.6092943959916848,
+                "ece": 0.03949952983064345,
+                "small": false
+              },
+              {
+                "group": "male",
+                "n": 3036,
+                "base_rate": 0.6571146245059288,
+                "selection_rate": 0.7226613965744401,
+                "tpr": 0.8275689223057644,
+                "fpr": 0.521613832853026,
+                "fnr": 0.1724310776942356,
+                "ppv": 0.7525068368277119,
+                "accuracy": 0.7078392621870883,
+                "mean_score": 0.6159220342182836,
+                "ece": 0.0421056065756304,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.025630357438137796,
+                "best": "male",
+                "worst": "female"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.9645333795887938,
+                "best": "male",
+                "worst": "female"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.028613308728740905,
+                "best": "male",
+                "worst": "female"
+              },
+              "fpr_difference": {
+                "value": 0.010651011118040232,
+                "highest": "male",
+                "lowest": "female"
+              },
+              "equalized_odds_difference": {
+                "value": 0.028613308728740905,
+                "driver": "tpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.011945365385311102,
+                "best": "male",
+                "worst": "female"
+              },
+              "accuracy_difference": {
+                "value": 0.01856800712635953,
+                "best": "male",
+                "worst": "female"
+              },
+              "calibration_gap": {
+                "value": 0.0421056065756304,
+                "worst": "male"
+              }
+            }
+          },
+          {
+            "attribute": "age_band",
+            "groups": [
+              {
+                "group": "18-29",
+                "n": 1428,
+                "base_rate": 0.4894957983193277,
+                "selection_rate": 0.3865546218487395,
+                "tpr": 0.525035765379113,
+                "fpr": 0.25377229080932784,
+                "fnr": 0.474964234620887,
+                "ppv": 0.6648550724637681,
+                "accuracy": 0.6379551820728291,
+                "mean_score": 0.4525303047348704,
+                "ece": 0.04151879823193136,
+                "small": false
+              },
+              {
+                "group": "30-49",
+                "n": 2715,
+                "base_rate": 0.6795580110497238,
+                "selection_rate": 0.7727440147329651,
+                "tpr": 0.8482384823848238,
+                "fpr": 0.6126436781609196,
+                "fnr": 0.15176151761517614,
+                "ppv": 0.7459485224022879,
+                "accuracy": 0.7005524861878453,
+                "mean_score": 0.638215902647307,
+                "ece": 0.0431999768978822,
+                "small": false
+              },
+              {
+                "group": "50+",
+                "n": 1857,
+                "base_rate": 0.7355950457727517,
+                "selection_rate": 0.8669897684437264,
+                "tpr": 0.9143484626647145,
+                "fpr": 0.7352342158859471,
+                "fnr": 0.08565153733528551,
+                "ppv": 0.775776397515528,
+                "accuracy": 0.7425955842757135,
+                "mean_score": 0.6983944182860685,
+                "ece": 0.03782000897502471,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.48043514659498693,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.44585834333733493,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.3893126972856015,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "fpr_difference": {
+                "value": 0.4814619250766192,
+                "highest": "50+",
+                "lowest": "18-29"
+              },
+              "equalized_odds_difference": {
+                "value": 0.4814619250766192,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.11092132505175989,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "accuracy_difference": {
+                "value": 0.1046404022028844,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "calibration_gap": {
+                "value": 0.0431999768978822,
+                "worst": "30-49"
+              }
+            }
+          },
+          {
+            "attribute": "sex \u00d7 region",
+            "groups": [
+              {
+                "group": "female \u00d7 metro",
+                "n": 1922,
+                "base_rate": 0.6555671175858481,
+                "selection_rate": 0.7528616024973985,
+                "tpr": 0.846031746031746,
+                "fpr": 0.5755287009063444,
+                "fnr": 0.15396825396825398,
+                "ppv": 0.736696613683483,
+                "accuracy": 0.7008324661810614,
+                "mean_score": 0.6462725419114718,
+                "ece": 0.02772933886635289,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 regional",
+                "n": 747,
+                "base_rate": 0.643908969210174,
+                "selection_rate": 0.6680053547523427,
+                "tpr": 0.7713097713097713,
+                "fpr": 0.48120300751879697,
+                "fnr": 0.2286902286902287,
+                "ppv": 0.7434869739478958,
+                "accuracy": 0.6813922356091031,
+                "mean_score": 0.5755892610383512,
+                "ece": 0.07101994725280053,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 remote",
+                "n": 295,
+                "base_rate": 0.5898305084745763,
+                "selection_rate": 0.4067796610169492,
+                "tpr": 0.5344827586206896,
+                "fpr": 0.2231404958677686,
+                "fnr": 0.46551724137931033,
+                "ppv": 0.775,
+                "accuracy": 0.6338983050847458,
+                "mean_score": 0.45372063108425953,
+                "ece": 0.15194001053724987,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 metro",
+                "n": 2003,
+                "base_rate": 0.6699950074887668,
+                "selection_rate": 0.7753369945082377,
+                "tpr": 0.8651266766020864,
+                "fpr": 0.5930408472012103,
+                "fnr": 0.13487332339791355,
+                "ppv": 0.7475853187379266,
+                "accuracy": 0.7139291063404892,
+                "mean_score": 0.6498529773075697,
+                "ece": 0.02426656210063092,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 regional",
+                "n": 731,
+                "base_rate": 0.6333789329685362,
+                "selection_rate": 0.6689466484268126,
+                "tpr": 0.796976241900648,
+                "fpr": 0.44776119402985076,
+                "fnr": 0.20302375809935205,
+                "ppv": 0.754601226993865,
+                "accuracy": 0.707250341997264,
+                "mean_score": 0.5783433236617889,
+                "ece": 0.06901083735785248,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 remote",
+                "n": 302,
+                "base_rate": 0.6291390728476821,
+                "selection_rate": 0.5033112582781457,
+                "tpr": 0.6368421052631579,
+                "fpr": 0.2767857142857143,
+                "fnr": 0.3631578947368421,
+                "ppv": 0.7960526315789473,
+                "accuracy": 0.6688741721854304,
+                "mean_score": 0.4818371282876801,
+                "ece": 0.15661401154478283,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.3685573334912885,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.5246488480469731,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.3306439179813968,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "fpr_difference": {
+                "value": 0.3699003513334417,
+                "highest": "male \u00d7 metro",
+                "lowest": "female \u00d7 remote"
+              },
+              "equalized_odds_difference": {
+                "value": 0.3699003513334417,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.0593560178954643,
+                "best": "male \u00d7 remote",
+                "worst": "female \u00d7 metro"
+              },
+              "accuracy_difference": {
+                "value": 0.08003080125574347,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "calibration_gap": {
+                "value": 0.15661401154478283,
+                "worst": "male \u00d7 remote"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "drop proxy",
+      "description": "Removes postcode_score, which predicts region but not repayment.",
+      "selected": false,
+      "performance": {
+        "auc": 0.7275335601267758,
+        "accuracy": 0.6988333333333333
+      },
+      "legal_flag": "",
+      "gate_verdict": "BLOCK",
+      "audit": {
+        "overall": {
+          "n": 6000,
+          "base_rate": 0.6516666666666666,
+          "selection_rate": 0.7141666666666666,
+          "tpr": 0.8168797953964194,
+          "fpr": 0.5220095693779905,
+          "fnr": 0.18312020460358056,
+          "ppv": 0.7453908984830805,
+          "accuracy": 0.6988333333333333,
+          "ece": 0.04075782253562683
+        },
+        "min_group_size": 50,
+        "confidence": 0.95,
+        "attributes": [
+          {
+            "attribute": "region",
+            "groups": [
+              {
+                "group": "metro",
+                "n": 3925,
+                "base_rate": 0.6629299363057325,
+                "selection_rate": 0.732484076433121,
+                "tpr": 0.8297463489623367,
+                "fpr": 0.5411942554799698,
+                "fnr": 0.17025365103766332,
+                "ppv": 0.7509565217391304,
+                "accuracy": 0.7047133757961783,
+                "mean_score": 0.6224431730583706,
+                "ece": 0.04213031086971299,
+                "small": false
+              },
+              {
+                "group": "regional",
+                "n": 1478,
+                "base_rate": 0.638700947225981,
+                "selection_rate": 0.7056833558863329,
+                "tpr": 0.8114406779661016,
+                "fpr": 0.5187265917602997,
+                "fnr": 0.1885593220338983,
+                "ppv": 0.7344199424736337,
+                "accuracy": 0.6921515561569689,
+                "mean_score": 0.6033585408717754,
+                "ece": 0.03534240635420563,
+                "small": false
+              },
+              {
+                "group": "remote",
+                "n": 597,
+                "base_rate": 0.609715242881072,
+                "selection_rate": 0.6147403685092128,
+                "tpr": 0.739010989010989,
+                "fpr": 0.4206008583690987,
+                "fnr": 0.260989010989011,
+                "ppv": 0.7329700272479565,
+                "accuracy": 0.6767169179229481,
+                "mean_score": 0.568947197897672,
+                "ece": 0.05326171438105141,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.1177437079239082,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.839254242225621,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.09073535995134763,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "fpr_difference": {
+                "value": 0.12059339711087108,
+                "highest": "metro",
+                "lowest": "remote"
+              },
+              "equalized_odds_difference": {
+                "value": 0.12059339711087108,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.017986494491173954,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "accuracy_difference": {
+                "value": 0.02799645787323024,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "calibration_gap": {
+                "value": 0.05326171438105141,
+                "worst": "remote"
+              }
+            }
+          },
+          {
+            "attribute": "sex",
+            "groups": [
+              {
+                "group": "female",
+                "n": 2964,
+                "base_rate": 0.6460863697705803,
+                "selection_rate": 0.7034412955465587,
+                "tpr": 0.804177545691906,
+                "fpr": 0.5195424213536701,
+                "fnr": 0.195822454308094,
+                "ppv": 0.7386091127098321,
+                "accuracy": 0.689608636977058,
+                "mean_score": 0.608779030346005,
+                "ece": 0.03970383855036512,
+                "small": false
+              },
+              {
+                "group": "male",
+                "n": 3036,
+                "base_rate": 0.6571146245059288,
+                "selection_rate": 0.7246376811594203,
+                "tpr": 0.8290726817042606,
+                "fpr": 0.5244956772334294,
+                "fnr": 0.17092731829573934,
+                "ppv": 0.7518181818181818,
+                "accuracy": 0.7078392621870883,
+                "mean_score": 0.6159729278201382,
+                "ece": 0.04240153194383859,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.021196385612861635,
+                "best": "male",
+                "worst": "female"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.9707489878542509,
+                "best": "male",
+                "worst": "female"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.0248951360123546,
+                "best": "male",
+                "worst": "female"
+              },
+              "fpr_difference": {
+                "value": 0.004953255879759255,
+                "highest": "male",
+                "lowest": "female"
+              },
+              "equalized_odds_difference": {
+                "value": 0.0248951360123546,
+                "driver": "tpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.013209069108349736,
+                "best": "male",
+                "worst": "female"
+              },
+              "accuracy_difference": {
+                "value": 0.01823062521003027,
+                "best": "male",
+                "worst": "female"
+              },
+              "calibration_gap": {
+                "value": 0.04240153194383859,
+                "worst": "male"
+              }
+            }
+          },
+          {
+            "attribute": "age_band",
+            "groups": [
+              {
+                "group": "18-29",
+                "n": 1428,
+                "base_rate": 0.4894957983193277,
+                "selection_rate": 0.38305322128851543,
+                "tpr": 0.5278969957081545,
+                "fpr": 0.24417009602194786,
+                "fnr": 0.4721030042918455,
+                "ppv": 0.6745886654478976,
+                "accuracy": 0.6442577030812325,
+                "mean_score": 0.45258338465073006,
+                "ece": 0.04273066604253214,
+                "small": false
+              },
+              {
+                "group": "30-49",
+                "n": 2715,
+                "base_rate": 0.6795580110497238,
+                "selection_rate": 0.7804788213627992,
+                "tpr": 0.8552845528455284,
+                "fpr": 0.6218390804597701,
+                "fnr": 0.14471544715447154,
+                "ppv": 0.7446908919301557,
+                "accuracy": 0.7023941068139963,
+                "mean_score": 0.6389881195975463,
+                "ece": 0.04576765030454307,
+                "small": false
+              },
+              {
+                "group": "50+",
+                "n": 1857,
+                "base_rate": 0.7355950457727517,
+                "selection_rate": 0.871836295099623,
+                "tpr": 0.9128843338213762,
+                "fpr": 0.7576374745417516,
+                "fnr": 0.08711566617862372,
+                "ppv": 0.7702285361334157,
+                "accuracy": 0.7355950457727517,
+                "mean_score": 0.6964852109956479,
+                "ece": 0.040589096255578945,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.4887830738111076,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.4393637010085072,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.3849873381132217,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "fpr_difference": {
+                "value": 0.5134673785198037,
+                "highest": "50+",
+                "lowest": "18-29"
+              },
+              "equalized_odds_difference": {
+                "value": 0.5134673785198037,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.09563987068551805,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "accuracy_difference": {
+                "value": 0.09133734269151916,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "calibration_gap": {
+                "value": 0.04576765030454307,
+                "worst": "30-49"
+              }
+            }
+          },
+          {
+            "attribute": "sex \u00d7 region",
+            "groups": [
+              {
+                "group": "female \u00d7 metro",
+                "n": 1922,
+                "base_rate": 0.6555671175858481,
+                "selection_rate": 0.7211238293444329,
+                "tpr": 0.8158730158730159,
+                "fpr": 0.540785498489426,
+                "fnr": 0.18412698412698414,
+                "ppv": 0.7417027417027418,
+                "accuracy": 0.6930280957336108,
+                "mean_score": 0.620198067102538,
+                "ece": 0.03750787733427721,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 regional",
+                "n": 747,
+                "base_rate": 0.643908969210174,
+                "selection_rate": 0.7121820615796519,
+                "tpr": 0.814968814968815,
+                "fpr": 0.5263157894736842,
+                "fnr": 0.18503118503118504,
+                "ppv": 0.7368421052631579,
+                "accuracy": 0.6934404283801874,
+                "mean_score": 0.6012654787439066,
+                "ece": 0.05117697861248421,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 remote",
+                "n": 295,
+                "base_rate": 0.5898305084745763,
+                "selection_rate": 0.5661016949152542,
+                "tpr": 0.6896551724137931,
+                "fpr": 0.3884297520661157,
+                "fnr": 0.3103448275862069,
+                "ppv": 0.718562874251497,
+                "accuracy": 0.6576271186440678,
+                "mean_score": 0.5534069435687551,
+                "ece": 0.06810700154307593,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 metro",
+                "n": 2003,
+                "base_rate": 0.6699950074887668,
+                "selection_rate": 0.7433849226160759,
+                "tpr": 0.8427719821162444,
+                "fpr": 0.5416036308623298,
+                "fnr": 0.1572280178837556,
+                "ppv": 0.7595701813297515,
+                "accuracy": 0.7159261108337494,
+                "mean_score": 0.6245974884089,
+                "ece": 0.04773175748705879,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 regional",
+                "n": 731,
+                "base_rate": 0.6333789329685362,
+                "selection_rate": 0.6990424076607387,
+                "tpr": 0.8077753779697624,
+                "fpr": 0.5111940298507462,
+                "fnr": 0.19222462203023757,
+                "ppv": 0.7318982387475538,
+                "accuracy": 0.6908344733242134,
+                "mean_score": 0.6054974155769984,
+                "ece": 0.036156937531029915,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 remote",
+                "n": 302,
+                "base_rate": 0.6291390728476821,
+                "selection_rate": 0.6622516556291391,
+                "tpr": 0.7842105263157895,
+                "fpr": 0.45535714285714285,
+                "fnr": 0.21578947368421053,
+                "ppv": 0.745,
+                "accuracy": 0.695364238410596,
+                "mean_score": 0.5841272476560511,
+                "ece": 0.04640443482044635,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.17728322770082172,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.7615189354702848,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.15311680970245123,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "fpr_difference": {
+                "value": 0.15317387879621408,
+                "highest": "male \u00d7 metro",
+                "lowest": "female \u00d7 remote"
+              },
+              "equalized_odds_difference": {
+                "value": 0.15317387879621408,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.04100730707825451,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "accuracy_difference": {
+                "value": 0.0582989921896816,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "calibration_gap": {
+                "value": 0.06810700154307593,
+                "worst": "female \u00d7 remote"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "reweigh",
+      "description": "Kamiran-Calders reweighing on region \u00d7 historical label; keeps postcode_score.",
+      "selected": false,
+      "performance": {
+        "auc": 0.7295136993844761,
+        "accuracy": 0.7011666666666667
+      },
+      "legal_flag": "",
+      "gate_verdict": "PASS WITH WARNINGS",
+      "audit": {
+        "overall": {
+          "n": 6000,
+          "base_rate": 0.6516666666666666,
+          "selection_rate": 0.7171666666666666,
+          "tpr": 0.8209718670076727,
+          "fpr": 0.5229665071770335,
+          "fnr": 0.17902813299232737,
+          "ppv": 0.745991168951894,
+          "accuracy": 0.7011666666666667,
+          "ece": 0.041089812357243426
+        },
+        "min_group_size": 50,
+        "confidence": 0.95,
+        "attributes": [
+          {
+            "attribute": "region",
+            "groups": [
+              {
+                "group": "metro",
+                "n": 3925,
+                "base_rate": 0.6629299363057325,
+                "selection_rate": 0.7276433121019108,
+                "tpr": 0.8255188316679477,
+                "fpr": 0.5351473922902494,
+                "fnr": 0.17448116833205227,
+                "ppv": 0.7521008403361344,
+                "accuracy": 0.7039490445859873,
+                "mean_score": 0.6214393793425763,
+                "ece": 0.043056162279829245,
+                "small": false
+              },
+              {
+                "group": "regional",
+                "n": 1478,
+                "base_rate": 0.638700947225981,
+                "selection_rate": 0.7151556156968877,
+                "tpr": 0.8241525423728814,
+                "fpr": 0.5224719101123596,
+                "fnr": 0.17584745762711865,
+                "ppv": 0.7360454115421002,
+                "accuracy": 0.6989174560216509,
+                "mean_score": 0.6050925478193321,
+                "ece": 0.03752284881913542,
+                "small": false
+              },
+              {
+                "group": "remote",
+                "n": 597,
+                "base_rate": 0.609715242881072,
+                "selection_rate": 0.6532663316582915,
+                "tpr": 0.7802197802197802,
+                "fpr": 0.45493562231759654,
+                "fnr": 0.21978021978021978,
+                "ppv": 0.7282051282051282,
+                "accuracy": 0.6884422110552764,
+                "mean_score": 0.576358307326308,
+                "ece": 0.06224272705411984,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.07437698044361929,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.897783736610222,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.04529905144816748,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "fpr_difference": {
+                "value": 0.08021176997265289,
+                "highest": "metro",
+                "lowest": "remote"
+              },
+              "equalized_odds_difference": {
+                "value": 0.08021176997265289,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.023895712131006275,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "accuracy_difference": {
+                "value": 0.015506833530710917,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "calibration_gap": {
+                "value": 0.06224272705411984,
+                "worst": "remote"
+              }
+            }
+          },
+          {
+            "attribute": "sex",
+            "groups": [
+              {
+                "group": "female",
+                "n": 2964,
+                "base_rate": 0.6460863697705803,
+                "selection_rate": 0.7078272604588394,
+                "tpr": 0.8099216710182767,
+                "fpr": 0.5214489990467112,
+                "fnr": 0.19007832898172325,
+                "ppv": 0.7392755004766445,
+                "accuracy": 0.6926450742240216,
+                "mean_score": 0.6097430464861837,
+                "ece": 0.03989714819730381,
+                "small": false
+              },
+              {
+                "group": "male",
+                "n": 3036,
+                "base_rate": 0.6571146245059288,
+                "selection_rate": 0.7262845849802372,
+                "tpr": 0.8315789473684211,
+                "fpr": 0.5244956772334294,
+                "fnr": 0.16842105263157894,
+                "ppv": 0.7523809523809524,
+                "accuracy": 0.7094861660079052,
+                "mean_score": 0.6160355300676357,
+                "ece": 0.04281862483427813,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.01845732452139781,
+                "best": "male",
+                "worst": "female"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.9745866497746196,
+                "best": "male",
+                "worst": "female"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.02165727635014436,
+                "best": "male",
+                "worst": "female"
+              },
+              "fpr_difference": {
+                "value": 0.0030466781867182213,
+                "highest": "male",
+                "lowest": "female"
+              },
+              "equalized_odds_difference": {
+                "value": 0.02165727635014436,
+                "driver": "tpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.013105451904307897,
+                "best": "male",
+                "worst": "female"
+              },
+              "accuracy_difference": {
+                "value": 0.0168410917838836,
+                "best": "male",
+                "worst": "female"
+              },
+              "calibration_gap": {
+                "value": 0.04281862483427813,
+                "worst": "male"
+              }
+            }
+          },
+          {
+            "attribute": "age_band",
+            "groups": [
+              {
+                "group": "18-29",
+                "n": 1428,
+                "base_rate": 0.4894957983193277,
+                "selection_rate": 0.37254901960784315,
+                "tpr": 0.5107296137339056,
+                "fpr": 0.24005486968449932,
+                "fnr": 0.4892703862660944,
+                "ppv": 0.6710526315789473,
+                "accuracy": 0.6379551820728291,
+                "mean_score": 0.4517335552813589,
+                "ece": 0.049500252501917905,
+                "small": false
+              },
+              {
+                "group": "30-49",
+                "n": 2715,
+                "base_rate": 0.6795580110497238,
+                "selection_rate": 0.7900552486187845,
+                "tpr": 0.865040650406504,
+                "fpr": 0.6310344827586207,
+                "fnr": 0.13495934959349593,
+                "ppv": 0.7440559440559441,
+                "accuracy": 0.7060773480662983,
+                "mean_score": 0.6393178378361184,
+                "ece": 0.04169501101525214,
+                "small": false
+              },
+              {
+                "group": "50+",
+                "n": 1857,
+                "base_rate": 0.7355950457727517,
+                "selection_rate": 0.875605815831987,
+                "tpr": 0.9202049780380673,
+                "fpr": 0.7515274949083504,
+                "fnr": 0.07979502196193265,
+                "ppv": 0.7730627306273062,
+                "accuracy": 0.7425955842757135,
+                "mean_score": 0.6982976911166119,
+                "ece": 0.03729735465613986,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.5030567962241439,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.4254757253454888,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.40947536430416176,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "fpr_difference": {
+                "value": 0.5114726252238511,
+                "highest": "50+",
+                "lowest": "18-29"
+              },
+              "equalized_odds_difference": {
+                "value": 0.5114726252238511,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.1020100990483589,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "accuracy_difference": {
+                "value": 0.1046404022028844,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "calibration_gap": {
+                "value": 0.049500252501917905,
+                "worst": "18-29"
+              }
+            }
+          },
+          {
+            "attribute": "sex \u00d7 region",
+            "groups": [
+              {
+                "group": "female \u00d7 metro",
+                "n": 1922,
+                "base_rate": 0.6555671175858481,
+                "selection_rate": 0.7180020811654526,
+                "tpr": 0.8150793650793651,
+                "fpr": 0.5332326283987915,
+                "fnr": 0.18492063492063493,
+                "ppv": 0.7442028985507246,
+                "accuracy": 0.6951092611862643,
+                "mean_score": 0.6196874274626694,
+                "ece": 0.03702143600583398,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 regional",
+                "n": 747,
+                "base_rate": 0.643908969210174,
+                "selection_rate": 0.7228915662650602,
+                "tpr": 0.8232848232848233,
+                "fpr": 0.5413533834586466,
+                "fnr": 0.17671517671517672,
+                "ppv": 0.7333333333333333,
+                "accuracy": 0.6934404283801874,
+                "mean_score": 0.6024659619159084,
+                "ece": 0.04338041840777353,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 remote",
+                "n": 295,
+                "base_rate": 0.5898305084745763,
+                "selection_rate": 0.6033898305084746,
+                "tpr": 0.735632183908046,
+                "fpr": 0.4132231404958678,
+                "fnr": 0.26436781609195403,
+                "ppv": 0.7191011235955056,
+                "accuracy": 0.6745762711864407,
+                "mean_score": 0.5633799344088632,
+                "ece": 0.07098936328175891,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 metro",
+                "n": 2003,
+                "base_rate": 0.6699950074887668,
+                "selection_rate": 0.7368946580129805,
+                "tpr": 0.8353204172876304,
+                "fpr": 0.5370650529500757,
+                "fnr": 0.1646795827123696,
+                "ppv": 0.7594850948509485,
+                "accuracy": 0.7124313529705442,
+                "mean_score": 0.6231204834430162,
+                "ece": 0.049418970229251964,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 regional",
+                "n": 731,
+                "base_rate": 0.6333789329685362,
+                "selection_rate": 0.707250341997264,
+                "tpr": 0.8250539956803455,
+                "fpr": 0.503731343283582,
+                "fnr": 0.17494600431965443,
+                "ppv": 0.7388781431334622,
+                "accuracy": 0.7045143638850889,
+                "mean_score": 0.6077766239750878,
+                "ece": 0.03984008612834274,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 remote",
+                "n": 302,
+                "base_rate": 0.6291390728476821,
+                "selection_rate": 0.7019867549668874,
+                "tpr": 0.8210526315789474,
+                "fpr": 0.5,
+                "fnr": 0.17894736842105263,
+                "ppv": 0.7358490566037735,
+                "accuracy": 0.7019867549668874,
+                "mean_score": 0.5890358570304346,
+                "ece": 0.06522233116765908,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.13350482750450587,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.8188277984474761,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.09968823337958443,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "fpr_difference": {
+                "value": 0.1281302429627788,
+                "highest": "female \u00d7 regional",
+                "lowest": "female \u00d7 remote"
+              },
+              "equalized_odds_difference": {
+                "value": 0.1281302429627788,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.04038397125544291,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "accuracy_difference": {
+                "value": 0.03785508178410346,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "calibration_gap": {
+                "value": 0.07098936328175891,
+                "worst": "female \u00d7 remote"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "drop proxy + reweigh",
+      "description": "Removes the proxy and reweighs on region \u00d7 historical label. Region is used only at training time.",
+      "selected": true,
+      "performance": {
+        "auc": 0.7294882463074683,
+        "accuracy": 0.6975
+      },
+      "legal_flag": "",
+      "gate_verdict": "PASS WITH WARNINGS",
+      "audit": {
+        "overall": {
+          "n": 6000,
+          "base_rate": 0.6516666666666666,
+          "selection_rate": 0.7158333333333333,
+          "tpr": 0.8171355498721228,
+          "fpr": 0.5263157894736842,
+          "fnr": 0.18286445012787725,
+          "ppv": 0.7438882421420256,
+          "accuracy": 0.6975,
+          "ece": 0.041963560867306224
+        },
+        "min_group_size": 50,
+        "confidence": 0.95,
+        "attributes": [
+          {
+            "attribute": "region",
+            "groups": [
+              {
+                "group": "metro",
+                "n": 3925,
+                "base_rate": 0.6629299363057325,
+                "selection_rate": 0.7314649681528662,
+                "tpr": 0.8270561106840891,
+                "fpr": 0.5434618291761149,
+                "fnr": 0.17294388931591084,
+                "ppv": 0.7495646116335771,
+                "accuracy": 0.7021656050955414,
+                "mean_score": 0.6220594974659871,
+                "ece": 0.042774628475830814,
+                "small": false
+              },
+              {
+                "group": "regional",
+                "n": 1478,
+                "base_rate": 0.638700947225981,
+                "selection_rate": 0.706359945872801,
+                "tpr": 0.8114406779661016,
+                "fpr": 0.5205992509363296,
+                "fnr": 0.1885593220338983,
+                "ppv": 0.7337164750957854,
+                "accuracy": 0.6914749661705006,
+                "mean_score": 0.6041554492716809,
+                "ece": 0.04048434943751366,
+                "small": false
+              },
+              {
+                "group": "remote",
+                "n": 597,
+                "base_rate": 0.609715242881072,
+                "selection_rate": 0.6365159128978225,
+                "tpr": 0.760989010989011,
+                "fpr": 0.44206008583690987,
+                "fnr": 0.23901098901098902,
+                "ppv": 0.7289473684210527,
+                "accuracy": 0.6817420435510888,
+                "mean_score": 0.5735013308288697,
+                "ece": 0.05763731408937831,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.09494905525504371,
+                "best": "metro",
+                "worst": "remote",
+                "ci": [
+                  0.05591133567189237,
+                  0.13535358320263732
+                ]
+              },
+              "demographic_parity_ratio": {
+                "value": 0.8701932978488169,
+                "best": "metro",
+                "worst": "remote",
+                "ci": [
+                  0.816228882573074,
+                  0.9236908142057269
+                ]
+              },
+              "equal_opportunity_difference": {
+                "value": 0.06606709969507818,
+                "best": "metro",
+                "worst": "remote",
+                "ci": [
+                  0.025297242572015263,
+                  0.11915327323764163
+                ]
+              },
+              "fpr_difference": {
+                "value": 0.10140174333920499,
+                "highest": "metro",
+                "lowest": "remote",
+                "ci": [
+                  0.041033450962547235,
+                  0.16715310695514224
+                ]
+              },
+              "equalized_odds_difference": {
+                "value": 0.10140174333920499,
+                "driver": "fpr",
+                "ci": [
+                  0.0604994329530234,
+                  0.16715310695514224
+                ]
+              },
+              "predictive_parity_difference": {
+                "value": 0.02061724321252445,
+                "best": "metro",
+                "worst": "remote",
+                "ci": [
+                  0.0066467063850941775,
+                  0.07000407760462003
+                ]
+              },
+              "accuracy_difference": {
+                "value": 0.020423561544452573,
+                "best": "metro",
+                "worst": "remote",
+                "ci": [
+                  0.004623308241704708,
+                  0.06487839409361025
+                ]
+              },
+              "calibration_gap": {
+                "value": 0.05763731408937831,
+                "worst": "remote",
+                "ci": [
+                  0.04636703575448061,
+                  0.09624061259852434
+                ]
+              }
+            }
+          },
+          {
+            "attribute": "sex",
+            "groups": [
+              {
+                "group": "female",
+                "n": 2964,
+                "base_rate": 0.6460863697705803,
+                "selection_rate": 0.7058029689608637,
+                "tpr": 0.8046997389033943,
+                "fpr": 0.5252621544327931,
+                "fnr": 0.19530026109660575,
+                "ppv": 0.7366156787762906,
+                "accuracy": 0.6879217273954116,
+                "mean_score": 0.6090358192429229,
+                "ece": 0.04206653415954331,
+                "small": false
+              },
+              {
+                "group": "male",
+                "n": 3036,
+                "base_rate": 0.6571146245059288,
+                "selection_rate": 0.7256258234519104,
+                "tpr": 0.8290726817042606,
+                "fpr": 0.5273775216138329,
+                "fnr": 0.17092731829573934,
+                "ppv": 0.7507943713118475,
+                "accuracy": 0.7068511198945981,
+                "mean_score": 0.6165096863789049,
+                "ece": 0.04186302962943043,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.019822854491046704,
+                "best": "male",
+                "worst": "female",
+                "ci": [
+                  0.002551667440111377,
+                  0.042567263019208074
+                ]
+              },
+              "demographic_parity_ratio": {
+                "value": 0.9726817130118848,
+                "best": "male",
+                "worst": "female",
+                "ci": [
+                  0.9420411554077727,
+                  0.9964639072460144
+                ]
+              },
+              "equal_opportunity_difference": {
+                "value": 0.024372942800866326,
+                "best": "male",
+                "worst": "female",
+                "ci": [
+                  0.005254264745617048,
+                  0.048605906158488456
+                ]
+              },
+              "fpr_difference": {
+                "value": 0.0021153671810397734,
+                "highest": "male",
+                "lowest": "female",
+                "ci": [
+                  0.0004816827669631374,
+                  0.04996448420746031
+                ]
+              },
+              "equalized_odds_difference": {
+                "value": 0.024372942800866326,
+                "driver": "tpr",
+                "ci": [
+                  0.011125546002690282,
+                  0.052903624540355625
+                ]
+              },
+              "predictive_parity_difference": {
+                "value": 0.014178692535556814,
+                "best": "male",
+                "worst": "female",
+                "ci": [
+                  0.000720827183233719,
+                  0.042533275983556544
+                ]
+              },
+              "accuracy_difference": {
+                "value": 0.01892939249918657,
+                "best": "male",
+                "worst": "female",
+                "ci": [
+                  0.0012711163740912051,
+                  0.04479008310530046
+                ]
+              },
+              "calibration_gap": {
+                "value": 0.04206653415954331,
+                "worst": "female",
+                "ci": [
+                  0.037238267163537515,
+                  0.060369906309143975
+                ]
+              }
+            }
+          },
+          {
+            "attribute": "age_band",
+            "groups": [
+              {
+                "group": "18-29",
+                "n": 1428,
+                "base_rate": 0.4894957983193277,
+                "selection_rate": 0.36904761904761907,
+                "tpr": 0.5064377682403434,
+                "fpr": 0.23731138545953362,
+                "fnr": 0.49356223175965663,
+                "ppv": 0.6717267552182163,
+                "accuracy": 0.6372549019607843,
+                "mean_score": 0.449798293954373,
+                "ece": 0.05281554865465265,
+                "small": false
+              },
+              {
+                "group": "30-49",
+                "n": 2715,
+                "base_rate": 0.6795580110497238,
+                "selection_rate": 0.7922651933701658,
+                "tpr": 0.8655826558265582,
+                "fpr": 0.6367816091954023,
+                "fnr": 0.13441734417344173,
+                "ppv": 0.7424453742445374,
+                "accuracy": 0.7046040515653775,
+                "mean_score": 0.6401022288023595,
+                "ece": 0.041418192867141324,
+                "small": false
+              },
+              {
+                "group": "50+",
+                "n": 1857,
+                "base_rate": 0.7355950457727517,
+                "selection_rate": 0.8707592891760905,
+                "tpr": 0.9106881405563689,
+                "fpr": 0.7596741344195519,
+                "fnr": 0.08931185944363104,
+                "ppv": 0.769325912183055,
+                "accuracy": 0.7334410339256866,
+                "mean_score": 0.6982854394814909,
+                "ece": 0.03731530167080563,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.5017116701284714,
+                "best": "50+",
+                "worst": "18-29",
+                "ci": [
+                  0.47192289678391547,
+                  0.526736417507229
+                ]
+              },
+              "demographic_parity_ratio": {
+                "value": 0.42382277586359224,
+                "best": "50+",
+                "worst": "18-29",
+                "ci": [
+                  0.39601800805266135,
+                  0.45253314671407896
+                ]
+              },
+              "equal_opportunity_difference": {
+                "value": 0.40425037231602556,
+                "best": "50+",
+                "worst": "18-29",
+                "ci": [
+                  0.36505001612714055,
+                  0.44449764975161304
+                ]
+              },
+              "fpr_difference": {
+                "value": 0.5223627489600182,
+                "highest": "50+",
+                "lowest": "18-29",
+                "ci": [
+                  0.46983101928986715,
+                  0.5693888912224861
+                ]
+              },
+              "equalized_odds_difference": {
+                "value": 0.5223627489600182,
+                "driver": "fpr",
+                "ci": [
+                  0.46983101928986715,
+                  0.5693888912224861
+                ]
+              },
+              "predictive_parity_difference": {
+                "value": 0.09759915696483867,
+                "best": "50+",
+                "worst": "18-29",
+                "ci": [
+                  0.05630730468032434,
+                  0.14318808256436566
+                ]
+              },
+              "accuracy_difference": {
+                "value": 0.09618613196490233,
+                "best": "50+",
+                "worst": "18-29",
+                "ci": [
+                  0.06381158279143649,
+                  0.13039676694587365
+                ]
+              },
+              "calibration_gap": {
+                "value": 0.05281554865465265,
+                "worst": "18-29",
+                "ci": [
+                  0.04223993794747316,
+                  0.07697680305871309
+                ]
+              }
+            }
+          },
+          {
+            "attribute": "sex \u00d7 region",
+            "groups": [
+              {
+                "group": "female \u00d7 metro",
+                "n": 1922,
+                "base_rate": 0.6555671175858481,
+                "selection_rate": 0.7185223725286161,
+                "tpr": 0.8142857142857143,
+                "fpr": 0.5362537764350453,
+                "fnr": 0.18571428571428572,
+                "ppv": 0.7429398986241854,
+                "accuracy": 0.6935483870967742,
+                "mean_score": 0.6196107556441037,
+                "ece": 0.040429118980766364,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 regional",
+                "n": 747,
+                "base_rate": 0.643908969210174,
+                "selection_rate": 0.714859437751004,
+                "tpr": 0.8066528066528067,
+                "fpr": 0.5488721804511278,
+                "fnr": 0.19334719334719336,
+                "ppv": 0.7265917602996255,
+                "accuracy": 0.6800535475234271,
+                "mean_score": 0.6014029832960852,
+                "ece": 0.05226293307440536,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 remote",
+                "n": 295,
+                "base_rate": 0.5898305084745763,
+                "selection_rate": 0.6,
+                "tpr": 0.7298850574712644,
+                "fpr": 0.4132231404958678,
+                "fnr": 0.27011494252873564,
+                "ppv": 0.7175141242937854,
+                "accuracy": 0.6711864406779661,
+                "mean_score": 0.5594653131046806,
+                "ece": 0.07153846399091598,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 metro",
+                "n": 2003,
+                "base_rate": 0.6699950074887668,
+                "selection_rate": 0.7438841737393909,
+                "tpr": 0.8390461997019374,
+                "fpr": 0.5506807866868382,
+                "fnr": 0.16095380029806258,
+                "ppv": 0.7557046979865771,
+                "accuracy": 0.710434348477284,
+                "mean_score": 0.6244092137823427,
+                "ece": 0.04706740650883807,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 regional",
+                "n": 731,
+                "base_rate": 0.6333789329685362,
+                "selection_rate": 0.6976744186046512,
+                "tpr": 0.816414686825054,
+                "fpr": 0.4925373134328358,
+                "fnr": 0.183585313174946,
+                "ppv": 0.7411764705882353,
+                "accuracy": 0.7031463748290013,
+                "mean_score": 0.6069681607405862,
+                "ece": 0.045883407476747705,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 remote",
+                "n": 302,
+                "base_rate": 0.6291390728476821,
+                "selection_rate": 0.6721854304635762,
+                "tpr": 0.7894736842105263,
+                "fpr": 0.4732142857142857,
+                "fnr": 0.21052631578947367,
+                "ppv": 0.7389162561576355,
+                "accuracy": 0.6920529801324503,
+                "mean_score": 0.5872120103938887,
+                "ece": 0.052203281733270046,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.14388417373939089,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote",
+                "ci": [
+                  0.0980617632872725,
+                  0.20551985580950602
+                ]
+              },
+              "demographic_parity_ratio": {
+                "value": 0.8065771812080537,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote",
+                "ci": [
+                  0.7236592269476122,
+                  0.8676956971449328
+                ]
+              },
+              "equal_opportunity_difference": {
+                "value": 0.10916114223067297,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote",
+                "ci": [
+                  0.05063133617301323,
+                  0.18896143835897736
+                ]
+              },
+              "fpr_difference": {
+                "value": 0.1374576461909704,
+                "highest": "male \u00d7 metro",
+                "lowest": "female \u00d7 remote",
+                "ci": [
+                  0.08676119339462038,
+                  0.25535756894168365
+                ]
+              },
+              "equalized_odds_difference": {
+                "value": 0.1374576461909704,
+                "driver": "fpr",
+                "ci": [
+                  0.10457142165217616,
+                  0.25535756894168365
+                ]
+              },
+              "predictive_parity_difference": {
+                "value": 0.038190573692791774,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote",
+                "ci": [
+                  0.025643762922008234,
+                  0.12072318313005995
+                ]
+              },
+              "accuracy_difference": {
+                "value": 0.03924790779931797,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote",
+                "ci": [
+                  0.02934151035266293,
+                  0.11212688039748203
+                ]
+              },
+              "calibration_gap": {
+                "value": 0.07153846399091598,
+                "worst": "female \u00d7 remote",
+                "ci": [
+                  0.06409303973241567,
+                  0.1284404349937131
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "group thresholds",
+      "description": "Baseline scores with a separate threshold per region, equalising the historical true-positive rate (benchmark).",
+      "selected": false,
+      "performance": {
+        "auc": 0.7242050808257565,
+        "accuracy": 0.7001666666666667
+      },
+      "legal_flag": "Uses the protected attribute at decision time. Likely to be direct discrimination or disparate treatment in many jurisdictions (e.g. Australian federal anti-discrimination Acts, US ECOA/Regulation B, EU equal-treatment law). Benchmark only unless legal review approves it, e.g. as a lawful special measure.",
+      "gate_verdict": "BLOCK",
+      "audit": {
+        "overall": {
+          "n": 6000,
+          "base_rate": 0.6516666666666666,
+          "selection_rate": 0.7045,
+          "tpr": 0.8104859335038364,
+          "fpr": 0.5062200956937799,
+          "fnr": 0.18951406649616367,
+          "ppv": 0.7497042819966879,
+          "accuracy": 0.7001666666666667,
+          "ece": 0.04081820466360689
+        },
+        "min_group_size": 50,
+        "confidence": 0.95,
+        "attributes": [
+          {
+            "attribute": "region",
+            "groups": [
+              {
+                "group": "metro",
+                "n": 3925,
+                "base_rate": 0.6629299363057325,
+                "selection_rate": 0.7003821656050956,
+                "tpr": 0.8055342044581092,
+                "fpr": 0.4935752078609221,
+                "fnr": 0.19446579554189086,
+                "ppv": 0.7624590760276464,
+                "accuracy": 0.7047133757961783,
+                "mean_score": 0.6480997042295313,
+                "ece": 0.019916053276194542,
+                "small": false
+              },
+              {
+                "group": "regional",
+                "n": 1478,
+                "base_rate": 0.638700947225981,
+                "selection_rate": 0.7219215155615697,
+                "tpr": 0.8252118644067796,
+                "fpr": 0.5393258426966292,
+                "fnr": 0.17478813559322035,
+                "ppv": 0.7300843486410497,
+                "accuracy": 0.6935047361299053,
+                "mean_score": 0.5769513853805249,
+                "ece": 0.061905174768225935,
+                "small": false
+              },
+              {
+                "group": "remote",
+                "n": 597,
+                "base_rate": 0.609715242881072,
+                "selection_rate": 0.6884422110552764,
+                "tpr": 0.8076923076923077,
+                "fpr": 0.5021459227467812,
+                "fnr": 0.19230769230769232,
+                "ppv": 0.7153284671532847,
+                "accuracy": 0.6867671691792295,
+                "mean_score": 0.467943716771752,
+                "ece": 0.15430441305697337,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.03347930450629333,
+                "best": "regional",
+                "worst": "remote"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.9536247309650407,
+                "best": "regional",
+                "worst": "remote"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.019677659948670434,
+                "best": "regional",
+                "worst": "metro"
+              },
+              "fpr_difference": {
+                "value": 0.04575063483570707,
+                "highest": "regional",
+                "lowest": "metro"
+              },
+              "equalized_odds_difference": {
+                "value": 0.04575063483570707,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.04713060887436171,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "accuracy_difference": {
+                "value": 0.01794620661694879,
+                "best": "metro",
+                "worst": "remote"
+              },
+              "calibration_gap": {
+                "value": 0.15430441305697337,
+                "worst": "remote"
+              }
+            }
+          },
+          {
+            "attribute": "sex",
+            "groups": [
+              {
+                "group": "female",
+                "n": 2964,
+                "base_rate": 0.6460863697705803,
+                "selection_rate": 0.7017543859649122,
+                "tpr": 0.802088772845953,
+                "fpr": 0.5185891325071497,
+                "fnr": 0.197911227154047,
+                "ppv": 0.7384615384615385,
+                "accuracy": 0.6885964912280702,
+                "mean_score": 0.6092943959916848,
+                "ece": 0.03949952983064345,
+                "small": false
+              },
+              {
+                "group": "male",
+                "n": 3036,
+                "base_rate": 0.6571146245059288,
+                "selection_rate": 0.7071805006587615,
+                "tpr": 0.818546365914787,
+                "fpr": 0.49375600384245916,
+                "fnr": 0.18145363408521303,
+                "ppv": 0.76059618071728,
+                "accuracy": 0.7114624505928854,
+                "mean_score": 0.6159220342182836,
+                "ece": 0.0421056065756304,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.005426114693849238,
+                "best": "male",
+                "worst": "female"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.9923271149461917,
+                "best": "male",
+                "worst": "female"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.016457593068833987,
+                "best": "male",
+                "worst": "female"
+              },
+              "fpr_difference": {
+                "value": 0.024833128664690507,
+                "highest": "female",
+                "lowest": "male"
+              },
+              "equalized_odds_difference": {
+                "value": 0.024833128664690507,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.022134642255741466,
+                "best": "male",
+                "worst": "female"
+              },
+              "accuracy_difference": {
+                "value": 0.02286595936481517,
+                "best": "male",
+                "worst": "female"
+              },
+              "calibration_gap": {
+                "value": 0.0421056065756304,
+                "worst": "male"
+              }
+            }
+          },
+          {
+            "attribute": "age_band",
+            "groups": [
+              {
+                "group": "18-29",
+                "n": 1428,
+                "base_rate": 0.4894957983193277,
+                "selection_rate": 0.3648459383753501,
+                "tpr": 0.5078683834048641,
+                "fpr": 0.22770919067215364,
+                "fnr": 0.49213161659513593,
+                "ppv": 0.6813819577735125,
+                "accuracy": 0.6428571428571429,
+                "mean_score": 0.4525303047348704,
+                "ece": 0.04151879823193136,
+                "small": false
+              },
+              {
+                "group": "30-49",
+                "n": 2715,
+                "base_rate": 0.6795580110497238,
+                "selection_rate": 0.7760589318600368,
+                "tpr": 0.8525745257452575,
+                "fpr": 0.6137931034482759,
+                "fnr": 0.14742547425474256,
+                "ppv": 0.7465590887517798,
+                "accuracy": 0.7031307550644568,
+                "mean_score": 0.638215902647307,
+                "ece": 0.0431999768978822,
+                "small": false
+              },
+              {
+                "group": "50+",
+                "n": 1857,
+                "base_rate": 0.7355950457727517,
+                "selection_rate": 0.8610662358642972,
+                "tpr": 0.9084919472913616,
+                "fpr": 0.7291242362525459,
+                "fnr": 0.09150805270863836,
+                "ppv": 0.7761100687929956,
+                "accuracy": 0.7399030694668821,
+                "mean_score": 0.6983944182860685,
+                "ece": 0.03782000897502471,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.4962202974889471,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.42371413856349294,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.40062356388649756,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "fpr_difference": {
+                "value": 0.5014150455803922,
+                "highest": "50+",
+                "lowest": "18-29"
+              },
+              "equalized_odds_difference": {
+                "value": 0.5014150455803922,
+                "driver": "fpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.09472811101948309,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "accuracy_difference": {
+                "value": 0.09704592660973921,
+                "best": "50+",
+                "worst": "18-29"
+              },
+              "calibration_gap": {
+                "value": 0.0431999768978822,
+                "worst": "30-49"
+              }
+            }
+          },
+          {
+            "attribute": "sex \u00d7 region",
+            "groups": [
+              {
+                "group": "female \u00d7 metro",
+                "n": 1922,
+                "base_rate": 0.6555671175858481,
+                "selection_rate": 0.6966701352757544,
+                "tpr": 0.7968253968253968,
+                "fpr": 0.5060422960725075,
+                "fnr": 0.20317460317460317,
+                "ppv": 0.7498132935026139,
+                "accuracy": 0.6925078043704475,
+                "mean_score": 0.6462725419114718,
+                "ece": 0.02772933886635289,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 regional",
+                "n": 747,
+                "base_rate": 0.643908969210174,
+                "selection_rate": 0.7349397590361446,
+                "tpr": 0.8295218295218295,
+                "fpr": 0.5639097744360902,
+                "fnr": 0.1704781704781705,
+                "ppv": 0.726775956284153,
+                "accuracy": 0.6894243641231593,
+                "mean_score": 0.5755892610383512,
+                "ece": 0.07101994725280053,
+                "small": false
+              },
+              {
+                "group": "female \u00d7 remote",
+                "n": 295,
+                "base_rate": 0.5898305084745763,
+                "selection_rate": 0.6508474576271186,
+                "tpr": 0.764367816091954,
+                "fpr": 0.48760330578512395,
+                "fnr": 0.23563218390804597,
+                "ppv": 0.6927083333333334,
+                "accuracy": 0.6610169491525424,
+                "mean_score": 0.45372063108425953,
+                "ece": 0.15194001053724987,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 metro",
+                "n": 2003,
+                "base_rate": 0.6699950074887668,
+                "selection_rate": 0.7039440838741887,
+                "tpr": 0.8137108792846498,
+                "fpr": 0.481089258698941,
+                "fnr": 0.18628912071535023,
+                "ppv": 0.774468085106383,
+                "accuracy": 0.7164253619570644,
+                "mean_score": 0.6498529773075697,
+                "ece": 0.02426656210063092,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 regional",
+                "n": 731,
+                "base_rate": 0.6333789329685362,
+                "selection_rate": 0.7086183310533516,
+                "tpr": 0.8207343412526998,
+                "fpr": 0.5149253731343284,
+                "fnr": 0.17926565874730022,
+                "ppv": 0.7335907335907336,
+                "accuracy": 0.6976744186046512,
+                "mean_score": 0.5783433236617889,
+                "ece": 0.06901083735785248,
+                "small": false
+              },
+              {
+                "group": "male \u00d7 remote",
+                "n": 302,
+                "base_rate": 0.6291390728476821,
+                "selection_rate": 0.7251655629139073,
+                "tpr": 0.8473684210526315,
+                "fpr": 0.5178571428571429,
+                "fnr": 0.15263157894736842,
+                "ppv": 0.7351598173515982,
+                "accuracy": 0.7119205298013245,
+                "mean_score": 0.4818371282876801,
+                "ece": 0.15661401154478283,
+                "small": false
+              }
+            ],
+            "disparities": {
+              "demographic_parity_difference": {
+                "value": 0.08409230140902602,
+                "best": "female \u00d7 regional",
+                "worst": "female \u00d7 remote"
+              },
+              "demographic_parity_ratio": {
+                "value": 0.8855793275909974,
+                "best": "female \u00d7 regional",
+                "worst": "female \u00d7 remote"
+              },
+              "equal_opportunity_difference": {
+                "value": 0.08300060496067752,
+                "best": "male \u00d7 remote",
+                "worst": "female \u00d7 remote"
+              },
+              "fpr_difference": {
+                "value": 0.08282051573714927,
+                "highest": "female \u00d7 regional",
+                "lowest": "male \u00d7 metro"
+              },
+              "equalized_odds_difference": {
+                "value": 0.08300060496067752,
+                "driver": "tpr"
+              },
+              "predictive_parity_difference": {
+                "value": 0.08175975177304962,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "accuracy_difference": {
+                "value": 0.05540841280452202,
+                "best": "male \u00d7 metro",
+                "worst": "female \u00d7 remote"
+              },
+              "calibration_gap": {
+                "value": 0.15661401154478283,
+                "worst": "male \u00d7 remote"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

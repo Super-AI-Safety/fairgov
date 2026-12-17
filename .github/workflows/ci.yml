@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: ruff format --check src tests
+      - run: pytest -q
+
+  fairness-gate:
+    # The pattern a team would copy: audit the release candidate's decisions against the
+    # version-controlled policy and fail the pipeline on a blocking breach.
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Regenerate the lending case study
+        run: fairgov demo --out build/lending
+      - name: Fairness release gate
+        run: |
+          fairgov audit --data build/lending/decisions.csv --label repaid --pred approve --score score \
+            --sensitive region sex age_band --intersect sex,region \
+            --policy examples/lending/policy.yaml --system examples/lending/system.yaml \
+            --out build/gate --fail-on-block
+      - name: Publish the report to the job summary
+        if: always()
+        run: cat build/gate/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: governance-evidence-pack
+          path: build/gate

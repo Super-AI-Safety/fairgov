@@ -1,0 +1,63 @@
+# Fairness acceptance criteria for the lending model, agreed before testing.
+# "block" rules stop a release; "warn" rules require a documented sign-off.
+
+name: Retail credit fairness policy
+version: "1.2"
+min_group_size: 50
+confidence: 0.95
+ci_mode: point
+
+rules:
+  - id: FG-01
+    attribute: region
+    metric: equal_opportunity_difference
+    op: "<="
+    threshold: 0.08
+    severity: block
+    rationale: Applicants who would repay should be approved at similar rates in every region.
+    basis: ["Indirect discrimination risk via location proxies", "Guidance for AI Adoption practice 5"]
+
+  - id: FG-02
+    attribute: region
+    metric: calibration_gap
+    op: "<="
+    threshold: 0.08
+    severity: block
+    rationale: Scores must mean the same thing for every region; systematic under-prediction is a defect.
+    basis: ["EU AI Act Art. 15 accuracy", "NIST AI RMF MEASURE 2.11"]
+
+  - id: FG-03
+    attribute: sex
+    metric: equal_opportunity_difference
+    op: "<="
+    threshold: 0.05
+    severity: block
+    rationale: No material gap for creditworthy applicants by sex.
+    basis: ["Sex Discrimination Act 1984 (Cth)"]
+
+  - id: FG-04
+    attribute: sex
+    metric: demographic_parity_ratio
+    op: ">="
+    threshold: 0.80
+    severity: block
+    rationale: Four-fifths screening heuristic on approval rates (a screening signal, not a legal test in Australia).
+
+  - id: FG-05
+    attribute: age_band
+    metric: equal_opportunity_difference
+    op: "<="
+    threshold: 0.10
+    severity: warn
+    rationale: >-
+      Credit history length legitimately varies with age, so scores are expected to differ; a large gap
+      for creditworthy younger applicants still needs a documented proportionality review.
+    basis: ["Age Discrimination Act 2004 (Cth)"]
+
+  - id: FG-06
+    attribute: sex × region
+    metric: equal_opportunity_difference
+    op: "<="
+    threshold: 0.10
+    severity: warn
+    rationale: Intersectional check; small cells are excluded by min_group_size.

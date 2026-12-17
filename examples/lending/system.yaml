@@ -1,0 +1,58 @@
+# System description for the lending case study. Fields left empty are reported as outstanding
+# owner evidence in the control register - which is the point: the toolkit does not pretend that
+# a model audit alone makes a system governed.
+
+name: Personal loan pre-assessment model
+version: "2.3"
+owner: Head of Retail Credit Risk (example)
+purpose: >-
+  Scores applications for unsecured personal loans of AUD 2,000-50,000 by estimated probability of
+  repayment. Applications scoring at or above the cut-off are recommended for approval; all others
+  go to a credit officer, who makes the final decision.
+domain: creditworthiness          # EU AI Act Annex III point 5(b)
+deployment_jurisdictions: [AU, EU]
+role: provider_and_deployer
+decision_type: human_in_the_loop
+affects_natural_persons: true
+profiling: true                   # evaluates personal aspects (economic situation) -> always high-risk under Art. 6(3)
+uses_personal_information: true
+significant_effect: true
+protected_attributes_at_decision: false
+public_sector: false
+
+prohibited_screening:
+  manipulative_techniques: false
+  exploits_vulnerabilities: false
+  social_scoring: false
+  crime_prediction_profiling: false
+  untargeted_face_scraping: false
+  emotion_recognition_work_education: false
+  biometric_categorisation_sensitive: false
+  realtime_rbi_law_enforcement: false
+
+out_of_scope_uses:
+  - Setting interest rates or credit limits
+  - Business, secured or mortgage lending
+  - Any use without credit-officer review of declined recommendations
+
+data_sources:
+  - Application data (income, debt-to-income ratio, employment tenure)
+  - Credit bureau history length
+  - Historical repayment outcomes, 2019-2025 (known quality issue - hardship arrangements recorded as arrears)
+  - Sex, age band and region held separately for fairness testing only; not model inputs
+
+model:
+  type: Histogram gradient boosting (scikit-learn)
+  features: income_k, debt_to_income, credit_history_years, employment_years
+  training_mitigation: Reweighing on region x historical outcome
+  cut_off: 0.50
+  selected_variant: drop proxy + reweigh
+
+human_oversight: >-
+  Credit officers review every declined recommendation and a 5% random sample of approvals, can
+  override any recommendation, and record reasons. Override rates by region are reported monthly.
+
+# Outstanding owner evidence (deliberately left empty in the example):
+impact_assessment:
+transparency_notice:
+monitoring_plan:

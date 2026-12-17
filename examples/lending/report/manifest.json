@@ -1,0 +1,13 @@
+{
+  "fairgov_version": "0.1.0",
+  "generated": "2026-12-17 04:05 UTC",
+  "inputs": {
+    "decisions.csv": "2f57718392242128a13d5f104e4e00c971af4c0d6daace671254b062b4e3c8ba",
+    "policy.yaml": "5f22aefc376c532ccdfe4f98377951fdbe3e1a8432f17750047a6b4f4aa044ff",
+    "system.yaml": "adbba66a38b31c06fdcadafa2814e15bc0bb81255f668cf319ecb740af0f29b2"
+  },
+  "outputs": {
+    "report.md": "393b8d8d36e82ff8a4f809385db66429ed67cbbea2b31c665503dcee96312d17",
+    "results.json": "2e22a9352e0385051307b4ea4f42cb3ffb8c7df3d1053f6193cfe350b7438e9c"
+  }
+}
